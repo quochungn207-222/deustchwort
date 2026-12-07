@@ -28,148 +28,146 @@
   .rotate-y-180 { transform: rotateY(180deg); }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 999px; }
-
-  /* Cartoon Background Animations */
-  @keyframes floatSlow {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-8px); }
-  }
-  @keyframes spinPropeller {
-    0% { transform: scaleX(1); }
-    50% { transform: scaleX(0.2); }
-    100% { transform: scaleX(1); }
-  }
-  .animate-float-slow { animation: floatSlow 4.2s ease-in-out infinite; }
-  .animate-float-delay { animation: floatSlow 4.8s ease-in-out 1.2s infinite; }
-  .propeller { transform-origin: 60px 18px; animation: spinPropeller 0.35s linear infinite; }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes floatY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  .copter-spin { transform-origin: 60px 18px; animation: spinSlow 1.4s linear infinite; }
+  .cartoon-float { animation: floatY 3.6s ease-in-out infinite; }
+  .cartoon-float-delay { animation: floatY 4.2s ease-in-out 0.8s infinite; }
+  .svg-art-box svg { width: 100%; height: 100%; display: block; border-radius: 1rem; }
 </style>
 </head>
 <body class="font-sans antialiased selection:bg-purple-100 selection:text-purple-900 min-h-screen flex flex-col relative">
 
-<!-- ==================== PASTEL CARTOON BACKGROUND DECORATION ==================== -->
+<!-- ==================== PASTEL CARTOON BACKGROUND (TOGGLEABLE) ==================== -->
 <div id="cartoon-bg-layer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-500">
   <!-- Soft pastel clouds -->
-  <div class="absolute top-24 left-8 w-44 h-44 rounded-full bg-purple-200/25 blur-3xl"></div>
-  <div class="absolute top-40 right-10 w-52 h-52 rounded-full bg-pink-200/25 blur-3xl"></div>
-  <div class="absolute bottom-24 left-1/3 w-64 h-64 rounded-full bg-sky-200/20 blur-3xl"></div>
+  <div class="absolute top-20 left-6 w-32 h-12 rounded-full bg-sky-100/60 blur-xl"></div>
+  <div class="absolute top-32 right-10 w-40 h-14 rounded-full bg-pink-100/60 blur-xl"></div>
 
-  <!-- Bottom-Left Character: Cute Blue Robot Cat with Bamboo-Copter -->
-  <div class="hidden sm:flex flex-col items-start fixed bottom-4 left-4 animate-float-slow opacity-90">
-    <div id="bubble-left" class="mb-1.5 ml-6 px-3 py-1.5 rounded-2xl rounded-bl-sm bg-white/95 border border-sky-200 shadow-xs text-[11px] font-bold text-sky-900 max-w-[175px]">
-      Cố lên nào! Hôm nay học thêm 5 từ mới nhé! ✨
+  <!-- Bottom-Left: Cute Blue Robot Cat with Bamboo Copter -->
+  <div class="hidden sm:flex flex-col items-start fixed bottom-3 left-3 opacity-90 cartoon-float">
+    <div id="bubble-left" class="mb-1.5 ml-3 bg-white/95 border-2 border-sky-200 text-sky-900 text-[11px] font-bold px-3 py-1.5 rounded-2xl rounded-bl-sm shadow-xs max-w-[175px] leading-snug">
+      Cố lên nhé! Hôm nay học vài từ mới nào ✨
     </div>
-    <svg width="96" height="106" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+    <svg width="116" height="116" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <!-- Bamboo copter -->
-      <rect x="57" y="18" width="6" height="16" rx="3" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
-      <ellipse class="propeller" cx="60" cy="18" rx="22" ry="4" fill="#FDE047" stroke="#92400E" stroke-width="2"/>
+      <rect x="58" y="18" width="4" height="12" rx="2" fill="#f59e0b"/>
+      <g class="copter-spin">
+        <ellipse cx="60" cy="18" rx="18" ry="3.5" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+      </g>
       <!-- Head -->
-      <circle cx="60" cy="68" r="38" fill="#60A5FA" stroke="#1E3A8A" stroke-width="2.5"/>
-      <ellipse cx="60" cy="75" rx="31" ry="27" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+      <circle cx="60" cy="68" r="38" fill="#60a5fa" stroke="#2563eb" stroke-width="2.5"/>
+      <!-- White face -->
+      <ellipse cx="60" cy="75" rx="31" ry="27" fill="#ffffff"/>
       <!-- Eyes -->
-      <ellipse cx="51" cy="56" rx="7" ry="9" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
-      <ellipse cx="69" cy="56" rx="7" ry="9" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
-      <circle cx="53" cy="57" r="2.6" fill="#1E293B"/>
-      <circle cx="67" cy="57" r="2.6" fill="#1E293B"/>
+      <ellipse cx="51" cy="57" rx="7" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+      <ellipse cx="69" cy="57" rx="7" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+      <circle cx="53" cy="58" r="2.6" fill="#1e293b"/>
+      <circle cx="67" cy="58" r="2.6" fill="#1e293b"/>
       <!-- Nose -->
-      <circle cx="60" cy="65" r="5" fill="#F43F5E" stroke="#881337" stroke-width="1.8"/>
-      <circle cx="58.5" cy="63.5" r="1.4" fill="#FFFFFF"/>
-      <!-- Mouth & Whiskers -->
-      <line x1="60" y1="70" x2="60" y2="85" stroke="#1E3A8A" stroke-width="2"/>
-      <path d="M44 80 Q60 94 76 80" stroke="#1E3A8A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <line x1="33" y1="68" x2="46" y2="71" stroke="#1E3A8A" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="32" y1="75" x2="46" y2="75" stroke="#1E3A8A" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="87" y1="68" x2="74" y2="71" stroke="#1E3A8A" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="88" y1="75" x2="74" y2="75" stroke="#1E3A8A" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="60" cy="66" r="5" fill="#fb7185" stroke="#e11d48" stroke-width="1.5"/>
+      <circle cx="58.5" cy="64.5" r="1.5" fill="#ffffff"/>
+      <!-- Smile & whiskers -->
+      <path d="M60 71 V83" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+      <path d="M44 79 Q60 92 76 79" stroke="#334155" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M33 69 L45 72 M32 76 L44 76 M34 83 L45 80" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M87 69 L75 72 M88 76 L76 76 M86 83 L75 80" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
       <!-- Collar & Bell -->
-      <rect x="36" y="102" width="48" height="8" rx="4" fill="#FB7185" stroke="#881337" stroke-width="2"/>
-      <circle cx="60" cy="112" r="7" fill="#FDE047" stroke="#92400E" stroke-width="2"/>
-      <circle cx="60" cy="113" r="1.8" fill="#92400E"/>
+      <rect x="34" y="99" width="52" height="7" rx="3.5" fill="#f43f5e"/>
+      <circle cx="60" cy="106" r="6.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/>
+      <circle cx="60" cy="107.5" r="1.5" fill="#92400e"/>
     </svg>
   </div>
 
-  <!-- Bottom-Right Character: Cheerful Preschool Kid -->
-  <div class="hidden sm:flex flex-col items-end fixed bottom-4 right-4 animate-float-delay opacity-90">
-    <div id="bubble-right" class="mb-1.5 mr-6 px-3 py-1.5 rounded-2xl rounded-br-sm bg-white/95 border border-rose-200 shadow-xs text-[11px] font-bold text-rose-900 max-w-[175px] text-right">
-      Ôn xong thẻ là được ăn bánh quy gấu nha! 🍪
+  <!-- Bottom-Right: Cute Kindergarten Boy -->
+  <div class="hidden sm:flex flex-col items-end fixed bottom-3 right-3 opacity-90 cartoon-float-delay">
+    <div id="bubble-right" class="mb-1.5 mr-3 bg-white/95 border-2 border-amber-200 text-amber-900 text-[11px] font-bold px-3 py-1.5 rounded-2xl rounded-br-sm shadow-xs max-w-[175px] leading-snug">
+      Wunderbar! Ôn thẻ đều đặn là nhớ lâu lắm đó 🍮
     </div>
-    <svg width="92" height="102" viewBox="0 0 120 125" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+    <svg width="112" height="112" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Ears -->
+      <circle cx="28" cy="64" r="8" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+      <circle cx="92" cy="64" r="8" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+      <!-- Head (chubby cheek shape) -->
+      <path d="M32 54 C32 34 88 34 88 54 C92 78 86 94 60 94 C34 94 28 78 32 54 Z" fill="#fed7aa" stroke="#9a3412" stroke-width="2.2"/>
       <!-- Hair -->
-      <path d="M32 52 C28 24, 92 22, 88 52 C85 38, 35 38, 32 52 Z" fill="#1E293B"/>
-      <!-- Face -->
-      <path d="M34 48 C30 74, 34 94, 58 95 C80 96, 92 84, 88 64 C86 52, 82 44, 60 43 C42 42, 36 44, 34 48 Z" fill="#FDE6D2" stroke="#7C2D12" stroke-width="2.2"/>
-      <!-- Thick Eyebrows -->
-      <rect x="41" y="51" width="14" height="5" rx="2.5" fill="#1E293B"/>
-      <rect x="64" y="51" width="14" height="5" rx="2.5" fill="#1E293B"/>
+      <path d="M31 53 C32 30 88 30 89 53 C82 44 72 42 60 42 C48 42 38 44 31 53 Z" fill="#1e293b"/>
+      <!-- Thick cute eyebrows -->
+      <path d="M40 52 Q47 47 54 52" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <path d="M66 52 Q73 47 80 52" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" fill="none"/>
       <!-- Eyes -->
-      <circle cx="48" cy="64" r="4.5" fill="#1E293B"/>
-      <circle cx="71" cy="64" r="4.5" fill="#1E293B"/>
-      <circle cx="49.5" cy="62.5" r="1.5" fill="#FFFFFF"/>
-      <circle cx="72.5" cy="62.5" r="1.5" fill="#FFFFFF"/>
+      <circle cx="47" cy="63" r="4.5" fill="#1e293b"/>
+      <circle cx="45.8" cy="61.5" r="1.5" fill="#ffffff"/>
+      <circle cx="73" cy="63" r="4.5" fill="#1e293b"/>
+      <circle cx="71.8" cy="61.5" r="1.5" fill="#ffffff"/>
       <!-- Rosy cheeks -->
-      <ellipse cx="39" cy="74" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
-      <ellipse cx="80" cy="74" rx="5.5" ry="3.5" fill="#FDA4AF" opacity="0.7"/>
+      <ellipse cx="38" cy="74" rx="6" ry="3.8" fill="#fda4af" opacity="0.7"/>
+      <ellipse cx="82" cy="74" rx="6" ry="3.8" fill="#fda4af" opacity="0.7"/>
       <!-- Happy mouth -->
-      <path d="M52 79 Q60 87 68 79" stroke="#9F1239" stroke-width="2.5" fill="#FB7185" stroke-linecap="round"/>
-      <!-- Red Shirt & Yellow Shorts -->
-      <path d="M40 94 L80 94 L86 116 L34 116 Z" fill="#F43F5E" stroke="#881337" stroke-width="2.2"/>
-      <rect x="42" y="114" width="36" height="8" rx="3" fill="#FDE047" stroke="#92400E" stroke-width="2"/>
+      <ellipse cx="60" cy="79" rx="7" ry="5.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.8"/>
+      <!-- Red shirt & yellow collar -->
+      <path d="M38 94 H82 L88 114 H32 Z" fill="#f87171" stroke="#b91c1c" stroke-width="2"/>
+      <path d="M50 94 L60 102 L70 94" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
     </svg>
   </div>
 </div>
 
 <!-- ==================== TOP HEADER & NAVIGATION ==================== -->
-<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-amber-100/90 shadow-2xs">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+<header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-amber-100/90 shadow-2xs">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col gap-2.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-200 via-pink-200 to-amber-200 border border-purple-200 flex items-center justify-center font-display font-extrabold text-slate-800 text-sm shadow-xs">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-purple-200 via-pink-200 to-amber-200 border border-purple-200 flex items-center justify-center font-display font-extrabold text-slate-800 text-sm shadow-xs">
           WF
         </div>
         <div>
-          <h1 class="font-display font-extrabold text-slate-900 text-base leading-tight">WortFlow SRS</h1>
+          <h1 class="font-display font-extrabold text-slate-900 text-sm sm:text-base leading-tight">WortFlow SRS</h1>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-600 border border-slate-200">💾 Đang lưu trên máy</span>
-            <span id="ai-key-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">🤖 Chưa có AI Key</span>
+            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">💾 Đang lưu trên máy</span>
           </div>
         </div>
       </div>
 
-      <!-- Right Actions: Cartoon Toggle, AI Settings, Google Auth -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btn-toggle-cartoon" onclick="toggleCartoonBg()" class="px-2.5 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200 text-xs font-bold transition">
+      <!-- Right Tools: Cartoon Toggle, AI Settings, TTS Speed, Auth -->
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button id="btn-cartoon-toggle" onclick="toggleCartoonBg()" title="Bật/tắt nền nhân vật hoạt hình" class="px-2.5 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200 text-[11px] font-bold transition">
           🎀 Nền hoạt hình
         </button>
-        <button onclick="openAiSettingsModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
-          ⚙️ Cài đặt AI
+
+        <button onclick="openAiSettingsModal()" title="Cài đặt Gemini API Key & Model dự phòng" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold transition flex items-center gap-1">
+          <span>⚙️ Cài đặt AI</span>
+          <span id="ai-key-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
         </button>
 
-        <!-- Google Auth -->
+        <!-- Auth -->
         <div id="auth-logged-out">
-          <button onclick="signInGoogle()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-purple-50 text-purple-900 border border-purple-200 text-xs font-bold shadow-2xs transition">
+          <button onclick="signInGoogle()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-purple-50 text-purple-900 border border-purple-200 text-[11px] font-bold shadow-2xs transition">
             <span>Đăng nhập Google ☁️</span>
           </button>
         </div>
         <div id="auth-logged-in" class="hidden flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 pl-1.5 pr-2.5 py-1 rounded-xl">
-          <img id="auth-avatar" src="" alt="Avatar" class="w-6 h-6 rounded-full object-cover border border-purple-200" onerror="this.style.display='none'" />
-          <span id="auth-name" class="text-xs font-bold text-slate-700 max-w-[90px] truncate"></span>
-          <button onclick="signOutGoogle()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 ml-1">Thoát</button>
+          <img id="auth-avatar" src="" alt="Avatar" class="w-5 h-5 rounded-full object-cover border border-purple-200" onerror="this.style.display='none'" />
+          <span id="auth-name" class="text-[11px] font-bold text-slate-700 max-w-[90px] truncate"></span>
+          <button onclick="signOutGoogle()" class="text-[10.5px] font-bold text-rose-600 hover:text-rose-800 ml-0.5">Thoát</button>
         </div>
       </div>
     </div>
 
-    <!-- Navigation Tabs & Quick Add -->
+    <!-- Bottom row of header: Tabs + Quick Add -->
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <nav class="flex items-center gap-1 p-1 bg-slate-100/90 rounded-2xl border border-slate-200/70 overflow-x-auto flex-1 md:flex-none">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition">📊 Tổng quan</button>
-        <button onclick="switchTab('study')" data-tab="study" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition">🗂️ Học thẻ SRS</button>
-        <button onclick="switchTab('sheet')" data-tab="sheet" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition">📋 Bảng từ &amp; Sheet</button>
-        <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition">⌨️ Luyện gõ</button>
+      <nav class="flex items-center gap-1 p-1 bg-slate-100/90 rounded-2xl border border-slate-200/70 overflow-x-auto flex-1 sm:flex-none">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition">📊 Tổng quan</button>
+        <button onclick="switchTab('study')" data-tab="study" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition">🗂️ Học thẻ SRS</button>
+        <button onclick="switchTab('sheet')" data-tab="sheet" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition">📋 Bảng từ &amp; Sheet</button>
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition">⌨️ Luyện gõ</button>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openAddModal('single')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">+ Thêm từ mới</button>
-        <button onclick="openAddModal('bulk')" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200 text-xs font-bold transition">📥 Nạp hàng loạt</button>
+      <div class="flex items-center gap-1.5">
+        <!-- TTS Speed Selector -->
+        <button onclick="cycleTtsSpeed()" id="btn-tts-speed" title="Đổi tốc độ đọc phát âm" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold transition">🔊 0.9x</button>
+        <button onclick="openAddModal('single')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">+ Thêm từ</button>
+        <button onclick="openAddModal('bulk')" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200 text-xs font-bold transition">📥 Nạp nhanh</button>
       </div>
     </div>
   </div>
@@ -183,40 +181,50 @@
   <section id="view-quiz" class="tab-view hidden space-y-5"></section>
 </main>
 
-<!-- ==================== MODAL: AI SETTINGS (API KEY + TEST) ==================== -->
-<div id="modal-ai" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-amber-200 space-y-4">
+<!-- ==================== MODAL: AI SETTINGS (FALLBACK CHAIN) ==================== -->
+<div id="modal-ai-settings" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-amber-200 space-y-4 max-h-[92vh] overflow-y-auto">
     <div class="flex items-center justify-between">
       <h3 class="font-display font-extrabold text-lg text-slate-900">⚙️ Cài đặt Gemini AI (API Key)</h3>
       <button onclick="closeAiSettingsModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
     </div>
 
-    <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-1.5 leading-relaxed">
-      <p><strong>Hỗ trợ cả 2 định dạng khóa:</strong> khóa mới bắt đầu bằng <code class="bg-white px-1 py-0.5 rounded font-bold">AQ...</code> và khóa chuẩn <code class="bg-white px-1 py-0.5 rounded font-bold">AIza...</code> (gửi qua Header <code class="bg-white px-1 py-0.5 rounded">X-goog-api-key</code>).</p>
-      <p class="text-[11px] text-amber-800">🔒 Khóa chỉ lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>), tuyệt đối không bị đẩy lên GitHub.</p>
+    <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+      <p><strong>Hỗ trợ cả 2 định dạng khóa:</strong> khóa mới bắt đầu bằng <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-mono">AQ...</code> và khóa chuẩn <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-mono">AIza...</code> (gửi qua Header <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200 font-mono">X-goog-api-key</code>).</p>
+      <p>🔄 <strong>Tự động chuyển Model dự phòng:</strong> Khi Google báo quá tải (503/429), ứng dụng tự thử lại và chuyển qua chuỗi 5 model dự phòng để không bị gián đoạn.</p>
+      <p>🔒 Khóa chỉ lưu cục bộ trên trình duyệt của bạn (<code class="font-mono">localStorage</code>), tuyệt đối không bị đẩy lên GitHub.</p>
     </div>
 
-    <div class="space-y-1.5">
-      <label class="block text-xs font-bold text-slate-700">Nhập Gemini API Key của bạn:</label>
-      <input id="ai-key-input" type="password" placeholder="Dán mã AQ... hoặc AIza... vào đây" class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-300" />
-      <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer pt-0.5">
-        <input type="checkbox" onchange="document.getElementById('ai-key-input').type = this.checked ? 'text' : 'password'" class="rounded" />
-        <span>Hiện mã API Key</span>
-      </label>
+    <div class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nhập Gemini API Key của bạn:</label>
+        <input id="ai-key-input" type="password" placeholder="Dán mã AQ... hoặc AIza... vào đây" class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+        <label class="inline-flex items-center gap-1.5 mt-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="ai-key-show" onchange="toggleAiKeyVisibility()" class="rounded text-purple-600" />
+          <span>Hiện mã API Key</span>
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Chế độ Model AI:</label>
+        <select id="ai-model-pref" class="w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200">
+          <option value="auto">🔄 Tự động chọn &amp; chuyển dự phòng (Khuyên dùng)</option>
+          <option value="gemini-2.5-flash-lite">Ưu tiên: gemini-2.5-flash-lite (Nhanh, ít quá tải)</option>
+          <option value="gemini-2.5-flash">Ưu tiên: gemini-2.5-flash (Thông minh)</option>
+          <option value="gemini-2.0-flash">Ưu tiên: gemini-2.0-flash (Ổn định)</option>
+          <option value="gemini-2.0-flash-lite">Ưu tiên: gemini-2.0-flash-lite (Siêu nhẹ)</option>
+          <option value="gemini-flash-latest">Ưu tiên: gemini-flash-latest</option>
+        </select>
+      </div>
+
+      <div id="ai-test-result" class="hidden rounded-2xl p-3 text-xs font-semibold leading-relaxed"></div>
     </div>
 
-    <!-- Test Connection Result Box -->
-    <div id="ai-test-result" class="hidden rounded-2xl p-3 text-xs font-semibold border"></div>
-
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-      <button type="button" onclick="clearAiKey()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">Xóa Key</button>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <button type="button" onclick="deleteAiKey()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition">Xóa Key</button>
       <div class="flex items-center gap-2">
-        <button id="btn-test-ai" type="button" onclick="testAiConnection()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold transition">
-          🧪 Kiểm tra kết nối AI
-        </button>
-        <button type="button" onclick="saveAiKey()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">
-          Lưu API Key
-        </button>
+        <button id="btn-test-ai" type="button" onclick="testAiConnection()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">🧪 Kiểm tra kết nối AI</button>
+        <button type="button" onclick="saveAiKey()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">Lưu API Key</button>
       </div>
     </div>
   </div>
@@ -237,97 +245,90 @@
     </div>
 
     <!-- Dynamic Special Characters Toolbar -->
-    <div class="flex items-center justify-between flex-wrap gap-2 bg-amber-50/70 border border-amber-200/80 px-3 py-2 rounded-2xl">
-      <span id="special-chars-label" class="text-[11px] font-bold text-amber-900">Chèn nhanh ký tự đặc biệt:</span>
-      <div id="special-chars-bar" class="flex items-center gap-1 flex-wrap"></div>
+    <div id="modal-char-bar" class="flex items-center justify-between flex-wrap gap-2 bg-amber-50/70 border border-amber-200/80 px-3 py-2 rounded-2xl">
+      <span id="modal-char-label" class="text-[11px] font-bold text-amber-900">Chèn ký tự đặc biệt:</span>
+      <div id="modal-char-btns" class="flex items-center gap-1 flex-wrap"></div>
     </div>
 
     <!-- SINGLE CARD FORM -->
     <form id="form-single" onsubmit="saveSingleCard(event)" class="space-y-3.5">
       <input type="hidden" id="f-id" value="" />
 
-      <!-- Deck & Language Row -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Bộ thẻ / Chủ đề (Deck)</label>
-          <input id="f-deck" list="deck-suggestions" type="text" oninput="syncModalLangFromDeck()" placeholder="VD: German A1, Tiếng Ý A1..." class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+          <input id="f-deck" list="deck-suggestions" type="text" oninput="onModalDeckChange()" placeholder="Chọn hoặc gõ tên bộ thẻ..." class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
           <datalist id="deck-suggestions"></datalist>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Ngôn ngữ bộ thẻ</label>
-          <select id="f-lang" onchange="updateModalLanguageUI(this.value)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none font-semibold text-slate-700"></select>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Loại từ (Part of Speech)</label>
+          <select id="f-pos" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200">
+            <option value="noun">Danh từ (Noun)</option>
+            <option value="verb">Động từ (Verb)</option>
+            <option value="adj">Tính từ (Adjective)</option>
+            <option value="adv">Trạng từ (Adverb)</option>
+            <option value="prep">Giới từ (Preposition)</option>
+            <option value="conj">Liên từ (Conjunction)</option>
+            <option value="phrase">Cụm từ (Phrase)</option>
+          </select>
         </div>
       </div>
 
-      <!-- Word + AI Magic Button -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Từ vựng / Term *</label>
-          <input id="f-word" type="text" required placeholder="VD: Apfel, sprechen, mangiare, bello..." class="umlaut-target w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+      <!-- Dynamic Article Quick-Select -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-bold text-slate-600">Mạo từ / Giống (chọn nhanh sẽ tự đặt là Danh từ)</label>
+          <input id="f-article" type="text" placeholder="der, die, das, il, la..." class="w-28 px-2 py-0.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-center font-bold" />
         </div>
-        <div>
-          <button id="btn-ai-autofill" type="button" onclick="aiAutoFillWord()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white text-xs font-bold shadow-xs transition">
+        <div id="modal-article-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- Word + AI Buttons -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-600">Từ vựng / Term *</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="f-word" type="text" required placeholder="VD: Apfel, mangiare, frühstücken..." class="umlaut-target flex-1 px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+          <button id="btn-ai-suggest" type="button" onclick="aiSuggestCard()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">
             ✨ AI Gợi ý đầy đủ
           </button>
         </div>
       </div>
 
-      <!-- Quick Article Pills + POS -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Mạo từ / Giống (nếu là Danh từ)</label>
-          <div id="article-pills" class="flex flex-wrap gap-1 mb-1.5"></div>
-          <input id="f-article" type="text" placeholder="der, die, das, il, la..." class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nghĩa tiếng Việt *</label>
+          <input id="f-meaning" type="text" required placeholder="VD: Quả táo / Ăn..." class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Loại từ (Part of Speech)</label>
-          <select id="f-pos" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none font-semibold text-slate-700">
-            <option value="Nomen">Danh từ (Nomen / Noun)</option>
-            <option value="Verb">Động từ (Verb)</option>
-            <option value="Adjektiv">Tính từ (Adjektiv / Adj)</option>
-            <option value="Adverb">Trạng từ (Adverb)</option>
-            <option value="Präposition">Giới từ (Präposition / Prep)</option>
-            <option value="Konjunktion">Liên từ (Konjunktion / Conj)</option>
-            <option value="Phrase">Cụm từ (Phrase / Idiom)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nghĩa (VI / EN) *</label>
-          <input id="f-meaning" type="text" required placeholder="VD: Quả táo / Apple" class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Số nhiều / Dạng chia</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Số nhiều / Dạng chia động từ</label>
           <input id="f-forms" type="text" placeholder="VD: die Äpfel | spricht, sprach, gesprochen" class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
         </div>
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Câu ví dụ (Example)</label>
-        <input id="f-example" type="text" placeholder="VD: Ich esse jeden Tag einen Apfel." class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+        <input id="f-example" type="text" placeholder="VD: Ich esse einen Apfel. (Tôi ăn một quả táo.)" class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú / Mẹo nhớ (Notes / Mnemonic)</label>
-        <input id="f-notes" type="text" placeholder="VD: Số nhiều thêm Umlaut Ä..." class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+        <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú / Mẹo nhớ (Mnemonic)</label>
+        <input id="f-notes" type="text" placeholder="VD: Mẹo nhớ ngắn gọn..." class="umlaut-target w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
       </div>
 
-      <!-- AI Cartoon Illustration Area -->
-      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-50/80 to-purple-50/80 border border-purple-200/80 space-y-2.5">
+      <!-- AI Cartoon SVG Illustration Area -->
+      <div class="p-3.5 rounded-2xl bg-purple-50/60 border border-purple-200/80 space-y-2.5">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <span class="text-xs font-bold text-purple-900">🎨 Hình minh họa hoạt hình AI (lưu nhẹ trong IndexedDB)</span>
           <div class="flex items-center gap-1.5">
-            <button id="btn-ai-image" type="button" onclick="aiGenerateModalImage()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold transition">
+            <button id="btn-ai-art-modal" type="button" onclick="aiGenerateArtInModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold transition">
               🎨 Tạo ảnh hoạt hình AI
             </button>
-            <button id="btn-clear-modal-img" type="button" onclick="clearModalImage()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa ảnh</button>
+            <button id="btn-ai-art-clear" type="button" onclick="clearModalArt()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+              Xóa ảnh
+            </button>
           </div>
         </div>
-        <div id="modal-img-preview-wrap" class="hidden flex justify-center">
-          <img id="modal-img-preview" src="" alt="Minh họa từ vựng" class="w-40 h-40 object-contain rounded-2xl bg-white border border-purple-200 shadow-xs p-1.5" />
-        </div>
+        <div id="modal-art-preview" class="hidden w-52 h-40 mx-auto bg-white rounded-2xl border border-purple-200 p-1.5 shadow-2xs svg-art-box"></div>
       </div>
 
       <div class="pt-2 flex justify-end gap-2">
@@ -339,16 +340,17 @@
     <!-- BULK IMPORT FORM -->
     <div id="form-bulk" class="hidden space-y-3.5">
       <div class="p-3 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs text-purple-900 space-y-1">
-        <p class="font-bold">Dán từ Google Sheets / Excel hoặc văn bản (phân cách bằng Tab, | hoặc ;):</p>
-        <code class="block bg-white px-2.5 py-1.5 rounded-lg border border-purple-200 text-[11px] font-mono text-slate-800">Word | Meaning | Article | POS (Nomen/Verb/Adj...) | Forms | Example | Deck</code>
+        <p class="font-bold">Dán hàng loạt từ Google Sheets / Excel hoặc văn bản:</p>
+        <p>Phân cách bằng <strong>Tab</strong>, dấu <strong>|</strong> hoặc <strong>;</strong> theo thứ tự:</p>
+        <code class="block bg-white px-2.5 py-1.5 rounded-lg border border-purple-200 text-[11px] font-mono text-slate-800">Word | Meaning | Article (opt) | POS (opt) | Forms (opt) | Example (opt) | Deck (opt)</code>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <label class="text-xs font-bold text-slate-600">Bộ thẻ mặc định:</label>
         <input id="bulk-default-deck" type="text" value="Từ vựng của tôi" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none" />
       </div>
 
-      <textarea id="bulk-textarea" rows="6" oninput="renderBulkPreview()" placeholder="Apfel | Quả táo | der | Nomen | die Äpfel | Ich esse einen Apfel. | German A1&#10;mangiare | Ăn | | Verb | mangio, mangi | Mangio la pasta. | Tiếng Ý A1" class="umlaut-target w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-200"></textarea>
+      <textarea id="bulk-textarea" rows="6" oninput="renderBulkPreview()" placeholder="Apfel | Quả táo | der | noun | die Äpfel | Ich esse einen Apfel. | Ẩm thực&#10;mangiare | Ăn | | verb | mangio, mangi | Mangio una pizza. | Tiếng Ý A1" class="umlaut-target w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-200"></textarea>
 
       <div id="bulk-preview-wrap" class="hidden space-y-2">
         <p id="bulk-preview-count" class="text-xs font-bold text-emerald-700"></p>
@@ -388,12 +390,12 @@
   </div>
 </div>
 
-<!-- Hidden File Input for CSV/JSON Import -->
+<!-- Hidden File Input -->
 <input type="file" id="file-import-input" accept=".csv,.json" class="hidden" onchange="handleFileImport(event)" />
 
 <!-- TOAST -->
-<div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-  <div class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold max-w-xs" id="toast-msg"></div>
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+  <div class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold whitespace-nowrap max-w-[90vw] truncate" id="toast-msg"></div>
 </div>
 
 <script type="module">
@@ -402,7 +404,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 // ============================================================================
-// 1. FIREBASE CONFIG (USER'S STANDALONE PROJECT — UNCHANGED) & CONSTANTS
+// 1. FIREBASE CONFIG (wortflow-srs) & CONSTANTS
 // ============================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyAcMDsfM_-IcT57R09jZ0sr4RAiEvdQnK0",
@@ -414,15 +416,42 @@ const firebaseConfig = {
 };
 
 const LOCAL_KEY = 'wortflow_srs_local_v2';
-const AI_KEY_STORAGE = 'wortflow_gemini_api_key';
-const CARTOON_BG_STORAGE = 'wortflow_cartoon_bg';
-const GEMINI_TEXT_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
-const GEMINI_IMAGE_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent';
-
-let fbApp = null, auth = null, db = null, currentUser = null;
-let unsubState = null;
-
+const AI_KEY_STORAGE = 'wortflow_gemini_key_v1';
+const AI_MODEL_PREF_STORAGE = 'wortflow_gemini_model_pref_v1';
+const CARTOON_BG_STORAGE = 'wortflow_cartoon_bg_v1';
+const TTS_SPEED_STORAGE = 'wortflow_tts_speed_v1';
 const DAY_MS = 86400000;
+
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-flash-latest'
+];
+let sessionWorkingModel = null;
+
+const LANG_CONFIG = {
+  'de-DE': { name: 'Tiếng Đức', flag: '🇩🇪', articles: ['der','die','das','die (Pl.)'], chars: ['ä','ö','ü','ß','Ä','Ö','Ü'] },
+  'it-IT': { name: 'Tiếng Ý', flag: '🇮🇹', articles: ['il','lo',"l'",'la','i','gli','le'], chars: ['à','è','é','ì','ò','ù','À','È'] },
+  'en-US': { name: 'Tiếng Anh', flag: '🇺🇸', articles: ['a','an','the'], chars: [] },
+  'fr-FR': { name: 'Tiếng Pháp', flag: '🇫🇷', articles: ['le','la',"l'",'les'], chars: ['é','è','ê','à','ç','ù','ô','î'] },
+  'es-ES': { name: 'Tiếng Tây Ban Nha', flag: '🇪🇸', articles: ['el','la','los','las'], chars: ['á','é','í','ó','ú','ñ','¿','¡'] },
+  'ru-RU': { name: 'Tiếng Nga', flag: '🇷🇺', articles: [], chars: ['ё','й','ъ','ы','ь','э','ю','я'] },
+  'hu-HU': { name: 'Tiếng Hungary', flag: '🇭🇺', articles: ['a','az'], chars: ['á','é','í','ó','ö','ő','ú','ü','ű'] },
+  'pl-PL': { name: 'Tiếng Ba Lan', flag: '🇵🇱', articles: [], chars: ['ą','ć','ę','ł','ń','ó','ś','ź','ż'] },
+  'zh-TW': { name: 'Tiếng Trung', flag: '🇹🇼', articles: [], chars: [] }
+};
+
+const POS_CONFIG = {
+  noun:   { label: 'Danh từ', bg: 'bg-sky-100', text: 'text-sky-800', border: 'border-sky-200' },
+  verb:   { label: 'Động từ', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200' },
+  adj:    { label: 'Tính từ', bg: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-200' },
+  adv:    { label: 'Trạng từ', bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-200' },
+  prep:   { label: 'Giới từ', bg: 'bg-pink-100', text: 'text-pink-800', border: 'border-pink-200' },
+  conj:   { label: 'Liên từ', bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-200' },
+  phrase: { label: 'Cụm từ', bg: 'bg-indigo-100', text: 'text-indigo-800', border: 'border-indigo-200' }
+};
 
 const DECK_COLORS = [
   { bg:'bg-[#EDE9FE]', soft:'bg-[#F5F3FF]', border:'border-[#C4B5FD]', text:'text-[#5B21B6]' },
@@ -433,126 +462,476 @@ const DECK_COLORS = [
   { bg:'bg-[#FEF9C3]', soft:'bg-[#FEFCE8]', border:'border-[#FDE047]', text:'text-[#854D0E]' }
 ];
 
-const LANG_CONFIG = {
-  'de-DE': { label:'🇩🇪 Tiếng Đức (de-DE)', name:'German', articles:['der','die','das','die (Pl.)'], chars:['ä','ö','ü','ß','Ä','Ö','Ü'] },
-  'it-IT': { label:'🇮🇹 Tiếng Ý (it-IT)', name:'Italian', articles:['il','lo',"l'",'la','i','gli','le'], chars:['à','è','é','ì','ò','ù','À','È'] },
-  'en-US': { label:'🇺🇸 Tiếng Anh (en-US)', name:'English', articles:[], chars:[] },
-  'fr-FR': { label:'🇫🇷 Tiếng Pháp (fr-FR)', name:'French', articles:['le','la',"l'",'les'], chars:['é','è','ê','ë','à','â','ç','ô','ù','œ'] },
-  'es-ES': { label:'🇪🇸 Tiếng Tây Ban Nha (es-ES)', name:'Spanish', articles:['el','la','los','las'], chars:['á','é','í','ó','ú','ñ','¿','¡'] },
-  'ru-RU': { label:'🇷🇺 Tiếng Nga (ru-RU)', name:'Russian', articles:[], chars:['ё','й','ъ','ы','ь','э','ю','я'] },
-  'hu-HU': { label:'🇭🇺 Tiếng Hungary (hu-HU)', name:'Hungarian', articles:['a','az'], chars:['á','é','í','ó','ö','ő','ú','ü','ű'] },
-  'pl-PL': { label:'🇵🇱 Tiếng Ba Lan (pl-PL)', name:'Polish', articles:[], chars:['ą','ć','ę','ł','ń','ó','ś','ź','ż'] },
-  'zh-TW': { label:'🇹🇼 Tiếng Trung (zh-TW)', name:'Traditional Chinese', articles:[], chars:[] }
-};
+function normalizePos(raw) {
+  if (!raw) return 'noun';
+  const r = String(raw).toLowerCase().trim();
+  if (POS_CONFIG[r]) return r;
+  if (r.includes('nomen') || r.includes('danh') || r.includes('noun')) return 'noun';
+  if (r.includes('verb') || r.includes('động')) return 'verb';
+  if (r.includes('adj') || r.includes('tính')) return 'adj';
+  if (r.includes('adv') || r.includes('trạng')) return 'adv';
+  if (r.includes('prep') || r.includes('giới')) return 'prep';
+  if (r.includes('conj') || r.includes('liên')) return 'conj';
+  return 'phrase';
+}
 
-const POS_META = {
-  'Nomen':       { label:'Danh từ',  short:'Danh', cls:'bg-sky-100 text-sky-900 border-sky-200' },
-  'Verb':        { label:'Động từ',  short:'Động', cls:'bg-rose-100 text-rose-900 border-rose-200' },
-  'Adjektiv':    { label:'Tính từ',  short:'Tính', cls:'bg-amber-100 text-amber-900 border-amber-200' },
-  'Adverb':      { label:'Trạng từ', short:'Trạng',cls:'bg-purple-100 text-purple-900 border-purple-200' },
-  'Präposition': { label:'Giới từ',  short:'Giới', cls:'bg-emerald-100 text-emerald-900 border-emerald-200' },
-  'Konjunktion': { label:'Liên từ',  short:'Liên', cls:'bg-teal-100 text-teal-900 border-teal-200' },
-  'Phrase':      { label:'Cụm từ',   short:'Cụm',  cls:'bg-pink-100 text-pink-900 border-pink-200' }
-};
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
 // ============================================================================
-// 2. INDEXEDDB FOR LIGHTWEIGHT CARTOON IMAGES (OFF-FIREBASE)
+// 2. INDEXEDDB FOR AI CARTOON SVG ILLUSTRATIONS (KEEPS FIRESTORE LIGHT)
 // ============================================================================
-const IMG_DB_NAME = 'wortflow_images_db';
-const IMG_STORE = 'images';
-let imgCache = {}; // cardId -> dataURL
+let idb = null;
+const artCache = new Map(); // cardId -> svgString
 
-function openImgDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(IMG_DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(IMG_STORE)) {
-        req.result.createObjectStore(IMG_STORE);
+function openArtDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    const req = indexedDB.open('WortFlowImagesDB', 1);
+    req.onupgradeneeded = e => {
+      const dbRef = e.target.result;
+      if (!dbRef.objectStoreNames.contains('card_images')) {
+        dbRef.createObjectStore('card_images', { keyPath: 'cardId' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = e => { idb = e.target.result; resolve(idb); };
+    req.onerror = () => resolve(null);
   });
 }
 
-async function saveCardImageDB(cardId, dataUrl) {
-  imgCache[cardId] = dataUrl;
-  try {
-    const idb = await openImgDB();
-    const tx = idb.transaction(IMG_STORE, 'readwrite');
-    tx.objectStore(IMG_STORE).put(dataUrl, cardId);
-  } catch (e) { console.error('saveCardImageDB error:', e); }
-}
-
-async function deleteCardImageDB(cardId) {
-  delete imgCache[cardId];
-  try {
-    const idb = await openImgDB();
-    const tx = idb.transaction(IMG_STORE, 'readwrite');
-    tx.objectStore(IMG_STORE).delete(cardId);
-  } catch (e) { console.error('deleteCardImageDB error:', e); }
-}
-
-async function loadAllImagesDB() {
-  try {
-    const idb = await openImgDB();
-    return new Promise((resolve) => {
-      const tx = idb.transaction(IMG_STORE, 'readonly');
-      const store = tx.objectStore(IMG_STORE);
-      const req = store.openCursor();
-      req.onsuccess = (e) => {
-        const cursor = e.target.result;
-        if (cursor) {
-          imgCache[cursor.key] = cursor.value;
-          cursor.continue();
-        } else resolve();
+async function loadAllArtFromDB() {
+  await openArtDB();
+  if (!idb) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = idb.transaction('card_images', 'readonly');
+      const store = tx.objectStore('card_images');
+      const req = store.getAll();
+      req.onsuccess = () => {
+        (req.result || []).forEach(item => artCache.set(item.cardId, item.svg));
+        resolve();
       };
       req.onerror = () => resolve();
-    });
-  } catch (e) { console.error('loadAllImagesDB error:', e); }
+    } catch { resolve(); }
+  });
+}
+
+async function saveArtToDB(cardId, svg) {
+  artCache.set(cardId, svg);
+  if (!idb) await openArtDB();
+  if (!idb) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = idb.transaction('card_images', 'readwrite');
+      tx.objectStore('card_images').put({ cardId, svg, updatedAt: Date.now() });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch { resolve(); }
+  });
+}
+
+async function deleteArtFromDB(cardId) {
+  artCache.delete(cardId);
+  if (!idb) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = idb.transaction('card_images', 'readwrite');
+      tx.objectStore('card_images').delete(cardId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch { resolve(); }
+  });
+}
+
+function sanitizeSvg(rawText) {
+  if (!rawText) return '';
+  const match = rawText.match(/<svg[\s\S]*?<\/svg>/i);
+  if (!match) return '';
+  let svg = match[0]
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/on\w+="[^"]*"/gi, '')
+    .replace(/on\w+='[^']*'/gi, '')
+    .replace(/javascript:/gi, '');
+  if (!/viewBox=/i.test(svg)) {
+    svg = svg.replace('<svg', '<svg viewBox="0 0 240 180"');
+  }
+  return svg;
 }
 
 // ============================================================================
-// 3. APP STATE & STARTER CARDS
+// 3. GEMINI AI FALLBACK CHAIN + AUTO-RETRY (SUPPORTS AQ... & AIza...)
 // ============================================================================
+function getAiKey() { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); }
+function getAiModelPref() { return localStorage.getItem(AI_MODEL_PREF_STORAGE) || 'auto'; }
+
+function updateAiKeyDot() {
+  const dot = document.getElementById('ai-key-dot');
+  if (!dot) return;
+  const hasKey = !!getAiKey();
+  dot.className = `w-2 h-2 rounded-full ${hasKey ? 'bg-emerald-500' : 'bg-slate-300'}`;
+}
+
+function getOrderedModels() {
+  const pref = getAiModelPref();
+  const list = [...GEMINI_FALLBACK_MODELS];
+  const prioritized = [];
+  if (pref !== 'auto' && list.includes(pref)) {
+    prioritized.push(pref);
+  } else if (sessionWorkingModel && list.includes(sessionWorkingModel)) {
+    prioritized.push(sessionWorkingModel);
+  }
+  list.forEach(m => { if (!prioritized.includes(m)) prioritized.push(m); });
+  return prioritized;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function callSingleGeminiModel(model, apiKey, promptText, expectJson = false) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const body = {
+    contents: [{ parts: [{ text: promptText }] }],
+    generationConfig: expectJson
+      ? { temperature: 0.3, responseMimeType: 'application/json' }
+      : { temperature: 0.6 }
+  };
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 16000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-goog-api-key': apiKey
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data?.error?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+
+    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    if (!text) {
+      const err = new Error('Model trả về nội dung rỗng');
+      err.status = 502;
+      throw err;
+    }
+    return text;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') {
+      const te = new Error('Quá thời gian phản hồi (Timeout)');
+      te.status = 504;
+      throw te;
+    }
+    throw err;
+  }
+}
+
+async function callGeminiWithFallback(promptText, { expectJson = false, onStatus = null, overrideKey = null } = {}) {
+  const apiKey = (overrideKey !== null ? overrideKey : getAiKey()).trim();
+  if (!apiKey) {
+    throw new Error('Chưa có Gemini API Key. Hãy bấm "⚙️ Cài đặt AI" để nhập khóa.');
+  }
+
+  const models = getOrderedModels();
+  const errors = [];
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    if (i > 0) {
+      const msg = `⏳ Đang chuyển sang model dự phòng ${model}...`;
+      if (onStatus) onStatus(msg);
+      else showToast(msg);
+    }
+
+    // Attempt 1 (and 1 short retry after 800ms if 503)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const text = await callSingleGeminiModel(model, apiKey, promptText, expectJson);
+        sessionWorkingModel = model;
+        return { text, model };
+      } catch (err) {
+        const st = err.status || 0;
+        // Auth / Invalid key error -> stop immediately
+        if (st === 400 || st === 401 || st === 403) {
+          if (/api key|permission|unauthenticated|invalid/i.test(err.message)) {
+            throw new Error(`Lỗi khóa API (${st}): ${err.message}`);
+          }
+        }
+        // Retry once after 800ms on 503 high demand
+        if (st === 503 && attempt === 0) {
+          if (onStatus) onStatus(`⏳ ${model} đang bận (503), thử lại nhanh...`);
+          await sleep(800);
+          continue;
+        }
+        // Fallback on 503, 429, 404, 500, 502, 504 or network error
+        errors.push(`${model}: ${err.message}`);
+        break;
+      }
+    }
+  }
+
+  throw new Error(`Tất cả ${models.length} model đều đang bận/lỗi. (${errors[0] || 'Lỗi mạng'})`);
+}
+
+// AI Settings Modal Handlers
+function openAiSettingsModal() {
+  document.getElementById('ai-key-input').value = getAiKey();
+  document.getElementById('ai-key-input').type = 'password';
+  document.getElementById('ai-key-show').checked = false;
+  document.getElementById('ai-model-pref').value = getAiModelPref();
+  const resBox = document.getElementById('ai-test-result');
+  resBox.classList.add('hidden');
+  resBox.textContent = '';
+  document.getElementById('modal-ai-settings').classList.remove('hidden');
+}
+function closeAiSettingsModal() {
+  document.getElementById('modal-ai-settings').classList.add('hidden');
+}
+function toggleAiKeyVisibility() {
+  const inp = document.getElementById('ai-key-input');
+  inp.type = document.getElementById('ai-key-show').checked ? 'text' : 'password';
+}
+function saveAiKey() {
+  const key = document.getElementById('ai-key-input').value.trim();
+  const pref = document.getElementById('ai-model-pref').value;
+  if (key) localStorage.setItem(AI_KEY_STORAGE, key);
+  else localStorage.removeItem(AI_KEY_STORAGE);
+  localStorage.setItem(AI_MODEL_PREF_STORAGE, pref);
+  updateAiKeyDot();
+  closeAiSettingsModal();
+  showToast(key ? '✅ Đã lưu Gemini API Key & chế độ model dự phòng!' : 'Đã xóa API Key.');
+}
+function deleteAiKey() {
+  localStorage.removeItem(AI_KEY_STORAGE);
+  document.getElementById('ai-key-input').value = '';
+  sessionWorkingModel = null;
+  updateAiKeyDot();
+  const resBox = document.getElementById('ai-test-result');
+  resBox.className = 'rounded-2xl p-3 text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+  resBox.textContent = 'Đã xóa API Key khỏi trình duyệt.';
+  resBox.classList.remove('hidden');
+}
+
+async function testAiConnection() {
+  const key = document.getElementById('ai-key-input').value.trim();
+  const pref = document.getElementById('ai-model-pref').value;
+  localStorage.setItem(AI_MODEL_PREF_STORAGE, pref);
+  const resBox = document.getElementById('ai-test-result');
+  const btn = document.getElementById('btn-test-ai');
+
+  if (!key) {
+    resBox.className = 'rounded-2xl p-3 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+    resBox.textContent = '❌ Vui lòng dán mã API Key (AQ... hoặc AIza...) trước khi kiểm tra.';
+    resBox.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang kiểm tra...';
+  resBox.className = 'rounded-2xl p-3 text-xs font-semibold bg-sky-50 text-sky-900 border border-sky-200';
+  resBox.textContent = '⏳ Đang thử kết nối qua chuỗi model dự phòng...';
+  resBox.classList.remove('hidden');
+
+  try {
+    const { model } = await callGeminiWithFallback('Reply with only the word OK.', {
+      overrideKey: key,
+      onStatus: (m) => { resBox.textContent = m; }
+    });
+    resBox.className = 'rounded-2xl p-3 text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200';
+    resBox.textContent = `✅ Kết nối thành công! Đang dùng model: ${model}`;
+  } catch (err) {
+    resBox.className = 'rounded-2xl p-3 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+    resBox.textContent = `❌ Lỗi kết nối: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🧪 Kiểm tra kết nối AI';
+  }
+}
+
+// ============================================================================
+// 4. AI FEATURES: AUTO-SUGGEST WORD & CARTOON SVG ILLUSTRATION
+// ============================================================================
+let modalTempSvg = '';
+
+async function aiSuggestCard() {
+  const word = document.getElementById('f-word').value.trim();
+  if (!word) { showToast('Hãy gõ từ vựng gốc trước khi bấm AI Gợi ý!'); return; }
+  if (!getAiKey()) { openAiSettingsModal(); showToast('Vui lòng nhập Gemini API Key trước!'); return; }
+
+  const deck = document.getElementById('f-deck').value.trim() || 'German A1 Starter';
+  const langCode = getDeckLang(deck);
+  const langName = (LANG_CONFIG[langCode] || LANG_CONFIG['de-DE']).name;
+
+  const btn = document.getElementById('btn-ai-suggest');
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = '⏳ AI đang tra...';
+
+  const prompt = `You are a friendly language tutor for Vietnamese learners.
+Analyze the word/phrase "${word}" in ${langName} (${langCode}).
+Return ONLY a valid JSON object with these exact keys:
+{
+  "article": "definite article if noun (e.g. der/die/das for German, il/lo/la/l' for Italian, le/la for French), otherwise empty string",
+  "word": "clean base word without article",
+  "pos": "one of: noun, verb, adj, adv, prep, conj, phrase",
+  "meaning": "concise Vietnamese meaning",
+  "forms": "plural form for nouns OR key verb conjugations, otherwise empty string",
+  "example": "one short natural example sentence in ${langName} followed by Vietnamese translation in parentheses",
+  "mnemonic": "short fun Vietnamese memory tip (1 sentence)"
+}`;
+
+  try {
+    const { text, model } = await callGeminiWithFallback(prompt, {
+      expectJson: true,
+      onStatus: (m) => { btn.textContent = '⏳ Đổi model...'; showToast(m); }
+    });
+    const cleanJson = text.replace(/```json|```/gi, '').trim();
+    const parsed = JSON.parse(cleanJson);
+
+    if (parsed.article !== undefined) document.getElementById('f-article').value = parsed.article || '';
+    if (parsed.word) document.getElementById('f-word').value = parsed.word;
+    if (parsed.pos) document.getElementById('f-pos').value = normalizePos(parsed.pos);
+    if (parsed.meaning) document.getElementById('f-meaning').value = parsed.meaning;
+    if (parsed.forms !== undefined) document.getElementById('f-forms').value = parsed.forms || '';
+    if (parsed.example) document.getElementById('f-example').value = parsed.example;
+    if (parsed.mnemonic) document.getElementById('f-notes').value = parsed.mnemonic;
+
+    showToast(`✨ AI (${model}) đã điền đầy đủ thông tin!`);
+  } catch (err) {
+    showToast('❌ Lỗi AI: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+async function generateCartoonSvgForWord(word, meaning, onStatus) {
+  const prompt = `Create a cute, clean kawaii pastel cartoon SVG illustration representing the vocabulary word "${word}" (meaning: "${meaning || word}").
+Requirements:
+- Return ONLY raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">...</svg> code, no markdown fences, no explanation.
+- Use a soft pastel background rect (rx="18") and simple, recognizable, adorable flat-vector shapes with rounded strokes and cute eyes/expressions where appropriate.
+- Do NOT put any text/letters inside the SVG. Keep it lightweight (under 25 elements).`;
+
+  const { text, model } = await callGeminiWithFallback(prompt, { expectJson: false, onStatus });
+  const svg = sanitizeSvg(text);
+  if (!svg) throw new Error('AI không trả về mã SVG hợp lệ.');
+  return { svg, model };
+}
+
+async function aiGenerateArtInModal() {
+  const word = document.getElementById('f-word').value.trim();
+  const meaning = document.getElementById('f-meaning').value.trim();
+  if (!word) { showToast('Hãy gõ từ vựng trước khi tạo ảnh!'); return; }
+  if (!getAiKey()) { openAiSettingsModal(); showToast('Vui lòng nhập Gemini API Key trước!'); return; }
+
+  const btn = document.getElementById('btn-ai-art-modal');
+  btn.disabled = true;
+  btn.textContent = '🎨 Đang vẽ...';
+
+  try {
+    const { svg, model } = await generateCartoonSvgForWord(word, meaning, m => showToast(m));
+    modalTempSvg = svg;
+    renderModalArtPreview();
+    showToast(`🎨 Đã vẽ ảnh hoạt hình bằng ${model}!`);
+  } catch (err) {
+    showToast('❌ Lỗi tạo ảnh: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🎨 Tạo lại ảnh AI';
+  }
+}
+
+function renderModalArtPreview() {
+  const box = document.getElementById('modal-art-preview');
+  const clr = document.getElementById('btn-ai-art-clear');
+  if (modalTempSvg) {
+    box.innerHTML = modalTempSvg;
+    box.classList.remove('hidden');
+    clr.classList.remove('hidden');
+  } else {
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    clr.classList.add('hidden');
+  }
+}
+
+function clearModalArt() {
+  modalTempSvg = '';
+  renderModalArtPreview();
+}
+
+async function generateArtForCardId(cardId) {
+  const c = app.cards.find(x => x.id === cardId);
+  if (!c) return;
+  if (!getAiKey()) { openAiSettingsModal(); showToast('Vui lòng nhập Gemini API Key trước!'); return; }
+
+  showToast(`🎨 AI đang vẽ minh họa cho "${c.word}"...`);
+  try {
+    const { svg, model } = await generateCartoonSvgForWord(c.word, c.meaning, m => showToast(m));
+    await saveArtToDB(cardId, svg);
+    renderActiveView(false);
+    showToast(`🎨 Đã lưu ảnh minh họa (${model}) cho "${c.word}"!`);
+  } catch (err) {
+    showToast('❌ Lỗi tạo ảnh: ' + err.message);
+  }
+}
+
+async function removeArtForCardId(cardId) {
+  await deleteArtFromDB(cardId);
+  renderActiveView(false);
+  showToast('Đã xóa ảnh minh họa của thẻ.');
+}
+
+// ============================================================================
+// 5. APP STATE, STARTER DATA & FIREBASE REAL-TIME SYNC
+// ============================================================================
+let fbApp = null, auth = null, db = null, currentUser = null, unsubState = null;
+
 function createStarterCards() {
   const now = Date.now();
   const raw = [
-    ['der','Tisch','die Tische','Cái bàn / Table','Nomen','Der Tisch ist groß und aus Holz.','Đồ vật trong phòng — giống đực (der)','German A1 Starter'],
-    ['die','Lampe','die Lampen','Cái đèn / Lamp','Nomen','Die Lampe steht auf dem Tisch.','Danh từ kết thúc bằng -e thường là die','German A1 Starter'],
-    ['das','Buch','die Bücher','Quyển sách / Book','Nomen','Ich lese ein interessantes Buch.','Số nhiều có Umlaut: die Bücher','German A1 Starter'],
-    ['','sprechen','spricht, sprach, hat gesprochen','Nói / to speak','Verb','Er spricht Deutsch und Englisch.','Đổi nguyên âm e → i ở du/er/sie','German A1 Starter'],
-    ['','lecker','leckerer, am leckersten','Ngon / delicious','Adjektiv','Das Essen schmeckt sehr lecker!','Dùng cho đồ ăn, thức uống','German A1 Starter'],
-    ['la','mela','le mele','Quả táo / Apple','Nomen','Mangio una mela rossa.','Danh từ giống cái số ít tiếng Ý (la)','Tiếng Ý A1']
+    ['der','Tisch','die Tische','Cái bàn','noun','Der Tisch ist groß und modern. (Cái bàn lớn và hiện đại.)','Đồ vật trong phòng — giống đực (der)','German A1 Starter'],
+    ['die','Lampe','die Lampen','Cái đèn','noun','Die Lampe steht auf dem Tisch. (Cái đèn đặt trên bàn.)','Danh từ kết thúc bằng -e thường là die','German A1 Starter'],
+    ['das','Buch','die Bücher','Quyển sách','noun','Ich lese ein interessantes Buch. (Tôi đọc một quyển sách hay.)','Số nhiều có Umlaut: die Bücher','German A1 Starter'],
+    ['','sprechen','spricht, sprach, hat gesprochen','Nói','verb','Er spricht Deutsch und Italienisch. (Anh ấy nói tiếng Đức và tiếng Ý.)','Đổi nguyên âm e → i ở du/er/sie','German A1 Starter'],
+    ['','lecker','leckerer, am leckersten','Ngon miệng','adj','Das Essen schmeckt sehr lecker! (Món ăn rất ngon!)','Dùng cho đồ ăn, thức uống','German A1 Starter'],
+    ['la','pizza','le pizze','Bánh pizza','noun','Mangio una pizza margherita. (Tôi ăn một chiếc pizza.)','Danh từ tiếng Ý kết thúc bằng -a thường giống cái (la)','Tiếng Ý A1'],
+    ['','mangiare','mangio, mangi, mangia','Ăn','verb','Mi piace mangiare la pasta. (Tôi thích ăn mì Ý.)','Động từ nhóm -are có quy tắc','Tiếng Ý A1']
   ];
   return raw.map((r, i) => ({
     id: 'sample_' + (i + 1),
     article: r[0], word: r[1], forms: r[2], meaning: r[3], pos: r[4],
     example: r[5], notes: r[6], deck: r[7],
     repetitions: 0, interval: 0, easeFactor: 2.5, nextReview: now, lastReview: null,
-    lapses: 0, status: 'new', isSample: true, createdAt: now - (6 - i) * 1000
+    lapses: 0, status: 'new', isSample: true, createdAt: now - (raw.length - i) * 1000
   }));
 }
 
 let app = {
   cards: [],
   deckLangs: { 'German A1 Starter': 'de-DE', 'Tiếng Ý A1': 'it-IT' },
-  settings: { dailyNewLimit: 20, reverseMode: false, autoPlay: false, hidePosFront: false, ttsRate: 0.9, studyDeck: 'all' },
+  settings: { dailyNewLimit: 20, reverseMode: false, autoPlay: false, hidePosFront: false, studyDeck: 'all' },
   streak: 0,
   lastStudyDate: null,
-  initialized: false,
   tab: 'dashboard'
 };
 
 let studyQueue = [], studyFlipped = false, studyShowHint = false, studyDoneCount = 0;
-let sheetSearch = '', sheetDeck = 'all', sheetStatus = 'all', sheetPos = 'all', sheetSort = 'nextReview';
+let sheetSearch = '', sheetDeck = 'all', sheetPos = 'all', sheetStatus = 'all', sheetSort = 'nextReview';
 let quizDeck = 'all', quizOnlyDue = false, quizQueue = [], quizIdx = 0, quizChecked = false, quizShowHint = false, quizScore = 0;
 let activeFocusedEl = null, parsedBulkCards = [], confirmCallback = null;
-let tempModalImage = null;
 
-// ============================================================================
-// 4. LOCALSTORAGE + FIRESTORE REAL-TIME SYNC (users/{uid}/wortflow/state)
-// ============================================================================
 function setSyncStatus(stateType, text) {
   const badge = document.getElementById('cloud-sync-badge');
   if (!badge) return;
@@ -563,7 +942,7 @@ function setSyncStatus(stateType, text) {
     saving:  'bg-sky-50 text-sky-800 border-sky-200',
     offline: 'bg-rose-50 text-rose-800 border-rose-200'
   };
-  badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${styles[stateType] || styles.local}`;
+  badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${styles[stateType] || styles.local}`;
   badge.textContent = text;
 }
 
@@ -572,17 +951,15 @@ function loadLocal() {
     const raw = localStorage.getItem(LOCAL_KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      if (Array.isArray(d.cards)) app.cards = d.cards;
+      if (Array.isArray(d.cards)) app.cards = d.cards.map(c => ({ ...c, pos: normalizePos(c.pos) }));
       if (d.deckLangs) app.deckLangs = { ...app.deckLangs, ...d.deckLangs };
       if (d.settings) app.settings = { ...app.settings, ...d.settings };
       if (typeof d.streak === 'number') app.streak = d.streak;
       if (d.lastStudyDate) app.lastStudyDate = d.lastStudyDate;
-      app.initialized = true;
       return;
     }
   } catch (e) { console.error('loadLocal error:', e); }
   app.cards = createStarterCards();
-  app.initialized = true;
   saveLocal();
 }
 
@@ -593,8 +970,7 @@ function saveLocal() {
       deckLangs: app.deckLangs,
       settings: app.settings,
       streak: app.streak,
-      lastStudyDate: app.lastStudyDate,
-      initialized: true
+      lastStudyDate: app.lastStudyDate
     }));
   } catch (e) { console.error('saveLocal error:', e); }
 }
@@ -616,15 +992,11 @@ async function persistState() {
       lastStudyDate: app.lastStudyDate,
       updatedAt: Date.now()
     });
-    setSyncStatus('synced', '☁️ Đã đồng bộ');
+    setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
   } catch (err) {
     console.error('persistState error:', err);
     setSyncStatus('offline', '⚠️ Lỗi đồng bộ');
-    if (err.code === 'permission-denied') {
-      showToast('Lỗi quyền Firestore! Kiểm tra lại tab Rules trên Firebase.');
-    } else {
-      showToast('Không thể đồng bộ đám mây (đã lưu tạm trên máy).');
-    }
+    showToast('Không thể đồng bộ đám mây (đã lưu tạm trên máy).');
   }
 }
 
@@ -648,15 +1020,13 @@ function updateAuthUI(user) {
 async function signInGoogle() {
   if (!auth) { showToast('Firebase chưa sẵn sàng.'); return; }
   try {
-    const provider = new GoogleAuthProvider();
-    await signInWithPopup(auth, provider);
+    await signInWithPopup(auth, new GoogleAuthProvider());
     showToast('Đăng nhập Google thành công! Đang đồng bộ...');
   } catch (err) {
-    console.error('signInGoogle error:', err);
     if (err.code === 'auth/unauthorized-domain') {
-      showToast('Tên miền chưa được cấp phép trên Firebase Authorized domains.');
+      showToast('Tên miền chưa được cấp phép trong Firebase Authorized domains.');
     } else if (err.code !== 'auth/popup-closed-by-user') {
-      showToast('Lỗi đăng nhập: ' + (err.message || err.code));
+      showToast('Lỗi đăng nhập Google: ' + (err.message || err.code));
     }
   }
 }
@@ -672,13 +1042,9 @@ async function signOutGoogle() {
   } catch (err) { console.error(err); }
 }
 
-async function initCloud() {
+function initCloud() {
   loadLocal();
-  await loadAllImagesDB();
-  updateAiKeyBadge();
-  applyCartoonBgState();
   switchTab('dashboard');
-
   try {
     fbApp = initializeApp(firebaseConfig);
     auth = getAuth(fbApp);
@@ -694,16 +1060,16 @@ async function initCloud() {
       unsubState = onSnapshot(getUserStateDoc(user.uid), async (snap) => {
         if (!snap.exists()) {
           await persistState();
-          showToast('☁️ Đã tải từ vựng hiện có lên đám mây!');
+          showToast('☁️ Đã tải toàn bộ từ vựng hiện có lên đám mây!');
         } else {
           const d = snap.data();
-          if (Array.isArray(d.cards)) app.cards = d.cards;
+          if (Array.isArray(d.cards)) app.cards = d.cards.map(c => ({ ...c, pos: normalizePos(c.pos) }));
           if (d.deckLangs) app.deckLangs = { ...app.deckLangs, ...d.deckLangs };
           if (d.settings) app.settings = { ...app.settings, ...d.settings };
           if (typeof d.streak === 'number') app.streak = d.streak;
           if (d.lastStudyDate) app.lastStudyDate = d.lastStudyDate;
           saveLocal();
-          setSyncStatus('synced', '☁️ Đã đồng bộ');
+          setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
           renderActiveView(false);
         }
       }, (err) => {
@@ -718,297 +1084,88 @@ async function initCloud() {
 }
 
 // ============================================================================
-// 5. GEMINI AI INTEGRATION (SUPPORTS 'AQ...' & 'AIza...' VIA X-goog-api-key)
+// 6. SMART TTS, CARTOON BG TOGGLE & SM-2 ALGORITHM
 // ============================================================================
-function getSavedAiKey() {
-  return (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+const TTS_SPEEDS = [0.75, 0.9, 1.0];
+let ttsSpeed = parseFloat(localStorage.getItem(TTS_SPEED_STORAGE) || '0.9');
+if (!TTS_SPEEDS.includes(ttsSpeed)) ttsSpeed = 0.9;
+
+function updateTtsSpeedBtn() {
+  const b = document.getElementById('btn-tts-speed');
+  if (b) b.textContent = `🔊 ${ttsSpeed}x`;
+}
+function cycleTtsSpeed() {
+  const idx = TTS_SPEEDS.indexOf(ttsSpeed);
+  ttsSpeed = TTS_SPEEDS[(idx + 1) % TTS_SPEEDS.length];
+  localStorage.setItem(TTS_SPEED_STORAGE, String(ttsSpeed));
+  updateTtsSpeedBtn();
+  showToast(`Tốc độ đọc phát âm: ${ttsSpeed}x`);
 }
 
-function updateAiKeyBadge() {
-  const b = document.getElementById('ai-key-badge');
-  if (!b) return;
-  const k = getSavedAiKey();
-  if (k) {
-    const prefix = k.startsWith('AQ.') ? 'AQ.' : (k.startsWith('AIza') ? 'AIza' : 'Key');
-    b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-purple-50 text-purple-800 border border-purple-200';
-    b.textContent = `🤖 AI sẵn sàng (${prefix}...)`;
-  } else {
-    b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-    b.textContent = '🤖 Chưa có AI Key';
+function getDeckLang(deckName) {
+  if (app.deckLangs[deckName]) return app.deckLangs[deckName];
+  if (/ý|ital/i.test(deckName || '')) return 'it-IT';
+  return 'de-DE';
+}
+
+function speakText(text, deckName = '') {
+  if (!('speechSynthesis' in window) || !text) { showToast('Trình duyệt không hỗ trợ phát âm TTS.'); return; }
+  window.speechSynthesis.cancel();
+  const lang = getDeckLang(deckName);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = ttsSpeed;
+
+  const voices = window.speechSynthesis.getVoices() || [];
+  const shortLang = lang.slice(0, 2).toLowerCase();
+  const matching = voices.filter(v => (v.lang || '').toLowerCase().startsWith(shortLang));
+  if (matching.length > 0) {
+    const preferred = matching.find(v => /google|natural|enhanced|katja|anna|elsa/i.test(v.name)) || matching[0];
+    u.voice = preferred;
+  }
+  window.speechSynthesis.speak(u);
+}
+
+// Cartoon background toggle & periodic quotes
+let cartoonBgOn = localStorage.getItem(CARTOON_BG_STORAGE) !== 'off';
+function applyCartoonBg() {
+  const layer = document.getElementById('cartoon-bg-layer');
+  const btn = document.getElementById('btn-cartoon-toggle');
+  if (layer) layer.style.opacity = cartoonBgOn ? '1' : '0';
+  if (btn) {
+    btn.className = cartoonBgOn
+      ? 'px-2.5 py-1.5 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 text-[11px] font-bold transition'
+      : 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-bold transition';
   }
 }
-
-function openAiSettingsModal() {
-  document.getElementById('ai-key-input').value = getSavedAiKey();
-  const resBox = document.getElementById('ai-test-result');
-  resBox.classList.add('hidden');
-  document.getElementById('modal-ai').classList.remove('hidden');
+function toggleCartoonBg() {
+  cartoonBgOn = !cartoonBgOn;
+  localStorage.setItem(CARTOON_BG_STORAGE, cartoonBgOn ? 'on' : 'off');
+  applyCartoonBg();
 }
 
-function closeAiSettingsModal() {
-  document.getElementById('modal-ai').classList.add('hidden');
-}
-
-function saveAiKey() {
-  const val = document.getElementById('ai-key-input').value.trim();
-  if (!val) { showToast('Vui lòng dán mã API Key (AQ... hoặc AIza...) trước khi lưu.'); return; }
-  localStorage.setItem(AI_KEY_STORAGE, val);
-  updateAiKeyBadge();
-  closeAiSettingsModal();
-  showToast('🤖 Đã lưu Gemini API Key thành công!');
-}
-
-function clearAiKey() {
-  localStorage.removeItem(AI_KEY_STORAGE);
-  document.getElementById('ai-key-input').value = '';
-  document.getElementById('ai-test-result').classList.add('hidden');
-  updateAiKeyBadge();
-  showToast('Đã xóa API Key khỏi trình duyệt.');
-}
-
-async function callGeminiText(prompt, apiKeyOverride = null) {
-  const apiKey = (apiKeyOverride || getSavedAiKey()).trim();
-  if (!apiKey) throw new Error('NO_KEY');
-
-  const res = await fetch(GEMINI_TEXT_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-goog-api-key': apiKey
-    },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }]
-    })
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const errMsg = data?.error?.message || `HTTP ${res.status}`;
-    throw new Error(errMsg);
-  }
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('AI không trả về nội dung.');
-  return text;
-}
-
-async function testAiConnection() {
-  const inputKey = document.getElementById('ai-key-input').value.trim() || getSavedAiKey();
-  const resBox = document.getElementById('ai-test-result');
-  const btn = document.getElementById('btn-test-ai');
-
-  if (!inputKey) {
-    resBox.className = 'rounded-2xl p-3 text-xs font-semibold border bg-rose-50 text-rose-800 border-rose-200';
-    resBox.textContent = '❌ Bạn chưa nhập API Key vào ô phía trên.';
-    resBox.classList.remove('hidden');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = '⏳ Đang kiểm tra...';
-  resBox.className = 'rounded-2xl p-3 text-xs font-semibold border bg-sky-50 text-sky-800 border-sky-200';
-  resBox.textContent = '⏳ Đang gửi yêu cầu thử đến gemini-flash-latest qua X-goog-api-key...';
-  resBox.classList.remove('hidden');
-
-  try {
-    const reply = await callGeminiText('Reply with exactly: OK', inputKey);
-    localStorage.setItem(AI_KEY_STORAGE, inputKey);
-    updateAiKeyBadge();
-    resBox.className = 'rounded-2xl p-3 text-xs font-semibold border bg-emerald-50 text-emerald-900 border-emerald-200';
-    resBox.textContent = `✅ Kết nối AI thành công! (${reply.trim().slice(0, 40)}) — Key đã được tự động lưu.`;
-  } catch (err) {
-    resBox.className = 'rounded-2xl p-3 text-xs font-semibold border bg-rose-50 text-rose-800 border-rose-200';
-    resBox.textContent = `❌ Lỗi kết nối: ${err.message}`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '🧪 Kiểm tra kết nối AI';
-  }
-}
-
-async function aiAutoFillWord() {
-  const word = document.getElementById('f-word').value.trim();
-  if (!word) { showToast('Hãy gõ từ vựng trước khi bấm AI Gợi ý!'); return; }
-  const apiKey = getSavedAiKey();
-  if (!apiKey) { openAiSettingsModal(); showToast('Vui lòng dán Gemini API Key trước nhé!'); return; }
-
-  const langCode = document.getElementById('f-lang').value || 'de-DE';
-  const langName = LANG_CONFIG[langCode]?.name || 'German';
-  const btn = document.getElementById('btn-ai-autofill');
-  btn.disabled = true;
-  btn.textContent = '⏳ AI đang tra...';
-
-  const prompt = `You are a language teacher. Analyze the ${langName} word/phrase: "${word}".
-Return ONLY a valid raw JSON object (no markdown, no explanation) with these exact keys:
-{
-  "article": "definite article if noun (e.g. der/die/das for German, il/la/lo/l' for Italian), else empty string",
-  "word": "clean base word without article",
-  "pos": "one of: Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion, Phrase",
-  "meaning": "concise Vietnamese meaning / short English meaning",
-  "forms": "plural form for nouns OR key conjugations for verbs OR comparative for adjectives",
-  "example": "one natural beginner-friendly example sentence in ${langName}",
-  "notes": "short helpful grammar tip or mnemonic in Vietnamese"
-}`;
-
-  try {
-    const raw = await callGeminiText(prompt, apiKey);
-    const jsonStr = raw.replace(/```json|```/gi, '').trim();
-    const obj = JSON.parse(jsonStr);
-
-    if (obj.word) document.getElementById('f-word').value = obj.word;
-    if (obj.article !== undefined) document.getElementById('f-article').value = obj.article;
-    if (obj.pos && POS_META[obj.pos]) document.getElementById('f-pos').value = obj.pos;
-    if (obj.meaning) document.getElementById('f-meaning').value = obj.meaning;
-    if (obj.forms !== undefined) document.getElementById('f-forms').value = obj.forms;
-    if (obj.example) document.getElementById('f-example').value = obj.example;
-    if (obj.notes) document.getElementById('f-notes').value = obj.notes;
-
-    showToast('✨ AI đã điền đầy đủ thông tin từ vựng!');
-  } catch (err) {
-    console.error('aiAutoFillWord error:', err);
-    showToast('Lỗi AI: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '✨ AI Gợi ý đầy đủ';
-  }
-}
-
-async function generateCartoonIllustration(word, meaning, langName = 'German') {
-  const apiKey = getSavedAiKey();
-  if (!apiKey) { openAiSettingsModal(); throw new Error('Vui lòng dán Gemini API Key trước nhé!'); }
-
-  // Step 1: Try raster image model with X-goog-api-key header
-  try {
-    const imgRes = await fetch(GEMINI_IMAGE_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{ text: `A cute, colorful pastel kawaii cartoon illustration representing the ${langName} word "${word}" (${meaning}). Clean white background, no text, sticker style.` }]
-        }],
-        generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-      })
-    });
-
-    if (imgRes.ok) {
-      const data = await imgRes.json();
-      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-      if (part) {
-        const mime = part.inlineData.mimeType || 'image/png';
-        return `data:${mime};base64,${part.inlineData.data}`;
-      }
-    }
-  } catch (e) {
-    console.warn('Raster image model unavailable, falling back to Pastel SVG:', e);
-  }
-
-  // Step 2: Guaranteed Fallback — Generate Cute Pastel Cartoon SVG via gemini-flash-latest
-  const svgPrompt = `Create a cute, colorful, kawaii pastel cartoon SVG illustration representing the word "${word}" (meaning: "${meaning}").
-Rules:
-- Return ONLY raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">...</svg> code, NO markdown fences, NO explanation.
-- Soft pastel palette (#fde68a, #fbcfe8, #bfdbfe, #a7f3d0, #ddd6fe, #fed7aa) with dark rounded outlines (#1e293b, stroke-width 3).
-- Add a cute soft pastel circle background, expressive adorable eyes/cheeks if suitable, and clear visual representation of "${meaning}".
-- Do NOT put any text inside the SVG.`;
-
-  const rawSvg = await callGeminiText(svgPrompt, apiKey);
-  const match = rawSvg.match(/<svg[\s\S]*?<\/svg>/i);
-  if (!match) throw new Error('AI không tạo được hình SVG hợp lệ.');
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(match[0]);
-}
-
-async function aiGenerateModalImage() {
-  const word = document.getElementById('f-word').value.trim();
-  const meaning = document.getElementById('f-meaning').value.trim();
-  if (!word) { showToast('Hãy nhập từ vựng trước khi tạo ảnh!'); return; }
-
-  const btn = document.getElementById('btn-ai-image');
-  btn.disabled = true;
-  btn.textContent = '🎨 Đang vẽ...';
-
-  try {
-    const langCode = document.getElementById('f-lang').value || 'de-DE';
-    const dataUrl = await generateCartoonIllustration(word, meaning || word, LANG_CONFIG[langCode]?.name || 'German');
-    tempModalImage = dataUrl;
-    document.getElementById('modal-img-preview').src = dataUrl;
-    document.getElementById('modal-img-preview-wrap').classList.remove('hidden');
-    document.getElementById('btn-clear-modal-img').classList.remove('hidden');
-    showToast('🎨 Đã vẽ xong hình minh họa hoạt hình!');
-  } catch (err) {
-    showToast('Lỗi tạo ảnh: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '🎨 Tạo ảnh hoạt hình AI';
-  }
-}
-
-function clearModalImage() {
-  tempModalImage = '__DELETE__';
-  document.getElementById('modal-img-preview').src = '';
-  document.getElementById('modal-img-preview-wrap').classList.add('hidden');
-  document.getElementById('btn-clear-modal-img').classList.add('hidden');
-}
-
-async function quickGenCardImage(cardId) {
-  const card = app.cards.find(c => c.id === cardId);
-  if (!card) return;
-  showToast(`🎨 AI đang vẽ minh họa cho "${card.word}"...`);
-  try {
-    const langCode = getDeckLang(card.deck);
-    const dataUrl = await generateCartoonIllustration(card.word, card.meaning, LANG_CONFIG[langCode]?.name || 'German');
-    await saveCardImageDB(card.id, dataUrl);
-    renderActiveView(false);
-    showToast(`🎨 Đã lưu hình hoạt hình cho "${card.word}"!`);
-  } catch (err) {
-    showToast('Lỗi tạo ảnh: ' + err.message);
-  }
-}
-
-// ============================================================================
-// 6. CARTOON BACKGROUND TOGGLE & MOTIVATIONAL BUBBLES
-// ============================================================================
 const LEFT_QUOTES = [
-  'Cố lên nào! Hôm nay học thêm 5 từ mới nhé! ✨',
-  'Mèo máy luôn ở đây cổ vũ bạn học ngoại ngữ! 🔔',
-  'Lặp lại ngắt quãng SRS giúp nhớ lâu gấp 3 lần! 🚀',
-  'Wunderbar! Bạn đang tiến bộ mỗi ngày đấy! 🌟'
+  'Cố lên nhé! Hôm nay học vài từ mới nào ✨',
+  'Mỗi ngày 10 phút là giỏi ngoại ngữ ngay! 💙',
+  'Dùng AI vẽ hình hoạt hình cho dễ nhớ nè 🎨',
+  'Der, die, das — cứ ôn đều là thuộc hết! 📚'
 ];
 const RIGHT_QUOTES = [
-  'Ôn xong thẻ là được ăn bánh quy gấu nha! 🍪',
-  'Đừng quên bấm loa 🔊 để luyện phát âm chuẩn nhé!',
-  'Bravissimo! Thêm cả tiếng Ý luôn quá đỉnh! 🇮🇹',
-  'Chỉ cần 10 phút mỗi ngày là giữ vững chuỗi Streak! 🔥'
+  'Wunderbar! Ôn thẻ đều đặn là nhớ lâu lắm đó 🍮',
+  'Bravissimo! Học thêm tiếng Ý cũng siêu vui 🍕',
+  'Đừng quên luyện gõ để nhớ mặt chữ nhé ⌨️',
+  'Chuỗi ngày học của bạn đỉnh quá đi! 🔥'
 ];
-
-function applyCartoonBgState() {
-  const on = localStorage.getItem(CARTOON_BG_STORAGE) !== 'off';
-  const layer = document.getElementById('cartoon-bg-layer');
-  const btn = document.getElementById('btn-toggle-cartoon');
-  if (layer) layer.style.opacity = on ? '1' : '0';
-  if (btn) {
-    btn.className = on
-      ? 'px-2.5 py-1.5 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 text-xs font-bold transition'
-      : 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-xs font-bold transition';
-  }
-}
-
-function toggleCartoonBg() {
-  const cur = localStorage.getItem(CARTOON_BG_STORAGE) !== 'off';
-  localStorage.setItem(CARTOON_BG_STORAGE, cur ? 'off' : 'on');
-  applyCartoonBgState();
-  showToast(cur ? 'Đã tắt nền hoạt hình.' : '🎀 Đã bật nền hoạt hình pastel!');
-}
-
+let quoteIdx = 0;
 setInterval(() => {
+  quoteIdx = (quoteIdx + 1) % LEFT_QUOTES.length;
   const bl = document.getElementById('bubble-left');
   const br = document.getElementById('bubble-right');
-  if (bl) bl.textContent = LEFT_QUOTES[Math.floor(Math.random() * LEFT_QUOTES.length)];
-  if (br) br.textContent = RIGHT_QUOTES[Math.floor(Math.random() * RIGHT_QUOTES.length)];
-}, 14000);
+  if (bl) bl.textContent = LEFT_QUOTES[quoteIdx];
+  if (br) br.textContent = RIGHT_QUOTES[quoteIdx];
+}, 9000);
 
-// ============================================================================
-// 7. SM-2 SPACED REPETITION ALGORITHM
-// ============================================================================
+// SM-2 Algorithm
 function calcSM2(card, rating) {
   let reps = card.repetitions || 0;
   let interval = card.interval || 0;
@@ -1024,30 +1181,21 @@ function calcSM2(card, rating) {
     status = 'learning';
     nextReview = now + 10 * 60 * 1000;
   } else if (rating === 2) {
-    if (reps === 0) interval = 1;
-    else if (reps === 1) interval = 3;
-    else interval = Math.max(1, Math.round(interval * 1.2));
-    reps += 1;
-    ef = Math.max(1.3, ef - 0.15);
+    interval = reps === 0 ? 1 : (reps === 1 ? 3 : Math.max(1, Math.round(interval * 1.2)));
+    reps += 1; ef = Math.max(1.3, ef - 0.15);
     status = interval >= 21 ? 'mastered' : 'review';
     nextReview = now + interval * DAY_MS;
   } else if (rating === 3) {
-    if (reps === 0) interval = 1;
-    else if (reps === 1) interval = 6;
-    else interval = Math.round(interval * ef);
+    interval = reps === 0 ? 1 : (reps === 1 ? 6 : Math.round(interval * ef));
     reps += 1;
     status = interval >= 21 ? 'mastered' : 'review';
     nextReview = now + interval * DAY_MS;
-  } else if (rating === 4) {
-    if (reps === 0) interval = 4;
-    else if (reps === 1) interval = 8;
-    else interval = Math.round(interval * ef * 1.3);
-    reps += 1;
-    ef = Math.min(3.2, ef + 0.15);
+  } else {
+    interval = reps === 0 ? 4 : (reps === 1 ? 8 : Math.round(interval * ef * 1.3));
+    reps += 1; ef = Math.min(3.2, ef + 0.15);
     status = interval >= 21 ? 'mastered' : 'review';
     nextReview = now + interval * DAY_MS;
   }
-
   return { repetitions: reps, interval, easeFactor: Number(ef.toFixed(2)), nextReview, lastReview: now, lapses, status };
 }
 
@@ -1057,7 +1205,6 @@ function formatIntervalLabel(days, rating) {
   if (days < 30) return `${days} ngày`;
   return `${Math.round(days / 30 * 10) / 10} tháng`;
 }
-
 function isDue(card) { return card.status !== 'new' && card.nextReview <= Date.now(); }
 
 function recordStudyStreak() {
@@ -1070,55 +1217,21 @@ function recordStudyStreak() {
 }
 
 // ============================================================================
-// 8. TTS (BEST NATIVE VOICE + SPEED CONTROL) & UI HELPERS
+// 7. UI HELPERS (BADGES, TOAST, CONFIRM, SPECIAL CHARS)
 // ============================================================================
-function getDeckLang(deckName) { return app.deckLangs[deckName] || 'de-DE'; }
-
-function pickBestVoice(langCode) {
-  const voices = window.speechSynthesis.getVoices() || [];
-  const prefix = langCode.split('-')[0].toLowerCase();
-  const matching = voices.filter(v => v.lang.toLowerCase().startsWith(prefix));
-  if (!matching.length) return null;
-  return matching.find(v => /natural|google|enhanced|online/i.test(v.name)) || matching[0];
-}
-
-function speakText(text, deckName = '') {
-  if (!('speechSynthesis' in window)) { showToast('Trình duyệt không hỗ trợ phát âm TTS.'); return; }
-  window.speechSynthesis.cancel();
-  const lang = getDeckLang(deckName);
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang;
-  u.rate = app.settings.ttsRate || 0.9;
-  const best = pickBestVoice(lang);
-  if (best) u.voice = best;
-  window.speechSynthesis.speak(u);
-}
-
-function cycleTtsRate() {
-  const rates = [0.75, 0.9, 1.0];
-  const cur = app.settings.ttsRate || 0.9;
-  const next = rates[(rates.indexOf(cur) + 1) % rates.length];
-  app.settings.ttsRate = next;
-  persistState();
-  renderActiveView(false);
-  showToast(`🔊 Tốc độ đọc: ${next}x`);
-}
-
 function getGenderBadge(article) {
   if (!article) return '';
   const a = article.toLowerCase();
-  if (a === 'der' || a === 'il' || a === 'lo' || a === 'le' || a === 'el')
-    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#dbeafe] text-[#1e40af] border border-blue-200">${article}</span>`;
-  if (a === 'die' || a === 'la')
-    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fce7f3] text-[#9d174d] border border-pink-200">${article}</span>`;
-  if (a === 'das')
-    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#d1fae5] text-[#065f46] border border-emerald-200">${article}</span>`;
-  return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#ede9fe] text-[#5b21b6] border border-purple-200">${article}</span>`;
+  if (['der','il','lo','le','el'].includes(a)) return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#dbeafe] text-[#1e40af] border border-blue-200">${escapeHtml(article)}</span>`;
+  if (['die','la'].includes(a)) return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fce7f3] text-[#9d174d] border border-pink-200">${escapeHtml(article)}</span>`;
+  if (['das',"l'"].includes(a)) return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#d1fae5] text-[#065f46] border border-emerald-200">${escapeHtml(article)}</span>`;
+  return `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#ede9fe] text-[#5b21b6] border border-purple-200">${escapeHtml(article)}</span>`;
 }
 
 function getPosBadge(pos) {
-  const m = POS_META[pos] || { label: pos || 'Khác', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
-  return `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${m.cls}">${m.label}</span>`;
+  const key = normalizePos(pos);
+  const cfg = POS_CONFIG[key] || POS_CONFIG.noun;
+  return `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${cfg.bg} ${cfg.text} border ${cfg.border}">${cfg.label}</span>`;
 }
 
 function getStatusBadge(status) {
@@ -1133,10 +1246,7 @@ function getDeckColor(name) {
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % DECK_COLORS.length;
   return DECK_COLORS[Math.abs(hash) % DECK_COLORS.length];
 }
-
-function getAllDecks() {
-  return [...new Set(app.cards.map(c => c.deck || 'Chưa phân loại'))].sort();
-}
+function getAllDecks() { return [...new Set(app.cards.map(c => c.deck || 'Chưa phân loại'))].sort(); }
 
 let toastTimer = null;
 function showToast(msg) {
@@ -1180,8 +1290,21 @@ document.getElementById('confirm-ok-btn').addEventListener('click', () => {
 });
 
 // ============================================================================
-// 9. TAB NAVIGATION
+// 8. TAB NAVIGATION & RENDERERS
 // ============================================================================
+function switchTab(tabName) {
+  app.tab = tabName;
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+  document.getElementById(`view-${tabName}`).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const act = b.dataset.tab === tabName;
+    b.className = `tab-btn flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+      act ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+    }`;
+  });
+  renderActiveView(true);
+}
+
 function renderActiveView(rebuildQueues = false) {
   if (app.tab === 'dashboard') renderDashboard();
   else if (app.tab === 'study') {
@@ -1194,22 +1317,7 @@ function renderActiveView(rebuildQueues = false) {
   }
 }
 
-function switchTab(tabName) {
-  app.tab = tabName;
-  document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-  document.getElementById(`view-${tabName}`).classList.remove('hidden');
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    const act = b.dataset.tab === tabName;
-    b.className = `tab-btn flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
-      act ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-    }`;
-  });
-  renderActiveView(true);
-}
-
-// ============================================================================
-// 10. TAB 1: DASHBOARD
-// ============================================================================
+// --- TAB 1: DASHBOARD ---
 function renderDashboard() {
   const el = document.getElementById('view-dashboard');
   const total = app.cards.length;
@@ -1232,36 +1340,36 @@ function renderDashboard() {
   const maxForecast = Math.max(1, ...forecast.map(f => f.count));
 
   el.innerHTML = `
-    <div class="rounded-3xl bg-gradient-to-r from-[#ede9fe] via-[#fce7f3] to-[#fef3c7] border border-purple-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="rounded-3xl bg-gradient-to-r from-[#ede9fe] via-[#fce7f3] to-[#fef3c7] border border-purple-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
       <div>
         <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Chào mừng trở lại WortFlow SRS ✨</h2>
-        <p class="text-xs sm:text-sm text-slate-700 mt-1">Học đa ngôn ngữ (Đức, Ý, Anh...), tự điền từ &amp; vẽ minh họa hoạt hình bằng <strong>Gemini AI</strong> và đồng bộ <strong>Firebase</strong>.</p>
+        <p class="text-xs sm:text-sm text-slate-700 mt-1">Học đa ngôn ngữ (Đức, Ý, Anh...), có <strong>AI dự phòng tự động</strong>, vẽ minh họa hoạt hình và đồng bộ đám mây Firebase.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="switchTab('study')" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">Bắt đầu ôn ngay (${dueCount}) →</button>
+        <button onclick="switchTab('study')" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">Ôn ngay (${dueCount}) →</button>
         ${hasSample ? `<button onclick="askClearSample()" class="px-3.5 py-2.5 rounded-2xl bg-white/90 hover:bg-white border border-rose-200 text-rose-700 text-xs font-bold transition">🗑️ Xóa dữ liệu mẫu</button>` : ''}
       </div>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white/95 p-5 rounded-3xl border border-amber-200/80 shadow-2xs">
-        <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">Cần ôn hôm nay</span>
-        <p class="font-display font-extrabold text-3xl text-slate-900 mt-3">${dueCount}</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">Due Today + Từ mới</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white/95 p-4 sm:p-5 rounded-3xl border border-amber-200/80 shadow-2xs">
+        <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">Cần ôn hôm nay</span>
+        <p class="font-display font-extrabold text-3xl text-slate-900 mt-2.5">${dueCount}</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">Đến hạn + Từ mới</p>
       </div>
-      <div class="bg-white/95 p-5 rounded-3xl border border-purple-200/80 shadow-2xs">
-        <span class="text-xs font-bold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-full">Tổng số từ</span>
-        <p class="font-display font-extrabold text-3xl text-slate-900 mt-3">${total}</p>
+      <div class="bg-white/95 p-4 sm:p-5 rounded-3xl border border-purple-200/80 shadow-2xs">
+        <span class="text-[11px] font-bold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-full">Tổng số từ</span>
+        <p class="font-display font-extrabold text-3xl text-slate-900 mt-2.5">${total}</p>
         <p class="text-[11px] text-slate-500 mt-0.5">Trong ${decks.length} bộ thẻ</p>
       </div>
-      <div class="bg-white/95 p-5 rounded-3xl border border-emerald-200/80 shadow-2xs">
-        <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">Đã thuộc</span>
-        <p class="font-display font-extrabold text-3xl text-slate-900 mt-3">${mastered}</p>
+      <div class="bg-white/95 p-4 sm:p-5 rounded-3xl border border-emerald-200/80 shadow-2xs">
+        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">Đã thuộc</span>
+        <p class="font-display font-extrabold text-3xl text-slate-900 mt-2.5">${mastered}</p>
         <p class="text-[11px] text-slate-500 mt-0.5">Chu kỳ ≥ 21 ngày</p>
       </div>
-      <div class="bg-white/95 p-5 rounded-3xl border border-rose-200/80 shadow-2xs">
-        <span class="text-xs font-bold text-rose-800 bg-rose-100 px-2.5 py-0.5 rounded-full">Chuỗi ngày học</span>
-        <p class="font-display font-extrabold text-3xl text-slate-900 mt-3">${app.streak} 🔥</p>
+      <div class="bg-white/95 p-4 sm:p-5 rounded-3xl border border-rose-200/80 shadow-2xs">
+        <span class="text-[11px] font-bold text-rose-800 bg-rose-100 px-2.5 py-0.5 rounded-full">Chuỗi ngày học</span>
+        <p class="font-display font-extrabold text-3xl text-slate-900 mt-2.5">${app.streak} 🔥</p>
         <p class="text-[11px] text-slate-500 mt-0.5">Study Streak</p>
       </div>
     </div>
@@ -1272,7 +1380,7 @@ function renderDashboard() {
         <button onclick="openAddModal('single')" class="text-xs font-bold text-purple-700 hover:underline">+ Tạo bộ thẻ / thêm từ</button>
       </div>
       ${decks.length === 0 ? `
-        <div class="bg-white/95 rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
           <p class="text-sm text-slate-500">Kho từ vựng đang trống. Hãy thêm từ mới hoặc nạp hàng loạt!</p>
           <button onclick="openAddModal('bulk')" class="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold">📥 Nạp từ vựng ngay</button>
         </div>
@@ -1284,12 +1392,13 @@ function renderDashboard() {
             const dDue = dCards.filter(c => isDue(c) || c.status === 'new').length;
             const dMast = dCards.filter(c => c.status === 'mastered').length;
             const curLang = getDeckLang(dk);
+            const safeDk = dk.replace(/'/g, "\\'");
             return `
               <div class="rounded-3xl border-2 ${col.border} ${col.soft} p-4 flex flex-col justify-between gap-3 shadow-2xs">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${col.bg} ${col.text} border ${col.border}">${dCards.length} từ</span>
-                    <h4 class="font-display font-extrabold text-base text-slate-900 mt-1.5">${dk}</h4>
+                    <h4 class="font-display font-extrabold text-base text-slate-900 mt-1.5">${escapeHtml(dk)}</h4>
                   </div>
                   <span class="px-2.5 py-1 rounded-xl bg-white border ${col.border} text-xs font-extrabold ${dDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">
                     ${dDue > 0 ? `${dDue} cần ôn` : 'Xong ✓'}
@@ -1297,11 +1406,11 @@ function renderDashboard() {
                 </div>
                 <div class="flex items-center justify-between gap-2 text-[11px]">
                   <span class="text-slate-600 font-semibold">Thuộc: ${dMast}/${dCards.length}</span>
-                  <select onchange="setDeckLang('${dk.replace(/'/g,"\\'")}', this.value)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none">
-                    ${Object.entries(LANG_CONFIG).map(([code, cfg]) => `<option value="${code}" ${curLang === code ? 'selected' : ''}>${cfg.label}</option>`).join('')}
+                  <select onchange="setDeckLang('${safeDk}', this.value)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 focus:outline-none">
+                    ${Object.entries(LANG_CONFIG).map(([code, cfg]) => `<option value="${code}" ${curLang === code ? 'selected' : ''}>${cfg.flag} ${cfg.name}</option>`).join('')}
                   </select>
                 </div>
-                <button onclick="studySpecificDeck('${dk.replace(/'/g,"\\'")}')" class="w-full py-2 rounded-xl bg-white hover:bg-slate-900 hover:text-white border ${col.border} text-slate-900 text-xs font-bold transition">
+                <button onclick="studySpecificDeck('${safeDk}')" class="w-full py-2 rounded-xl bg-white hover:bg-slate-900 hover:text-white border ${col.border} text-slate-900 text-xs font-bold transition">
                   Học bộ thẻ này →
                 </button>
               </div>
@@ -1316,13 +1425,13 @@ function renderDashboard() {
         <h3 class="font-display font-extrabold text-base text-slate-900">Dự báo lịch ôn tập 7 ngày tới</h3>
         <p class="text-xs text-slate-500">Số thẻ đến hạn ôn lại theo thuật toán SM-2</p>
       </div>
-      <div class="grid grid-cols-7 gap-2 sm:gap-4 items-end h-32 pt-4">
+      <div class="grid grid-cols-7 gap-2 sm:gap-4 items-end h-32 pt-3">
         ${forecast.map((f, i) => {
           const pct = Math.max(8, Math.round((f.count / maxForecast) * 100));
           return `
-            <div class="flex flex-col items-center justify-end h-full gap-1.5">
+            <div class="flex flex-col items-center justify-end h-full gap-1">
               <span class="text-xs font-extrabold ${i===0 ? 'text-purple-700' : 'text-slate-600'}">${f.count}</span>
-              <div class="w-full max-w-[44px] rounded-t-xl transition-all ${i===0 ? 'bg-gradient-to-t from-purple-400 to-pink-300' : 'bg-sky-200'}" style="height:${f.count === 0 ? '6%' : pct + '%'}"></div>
+              <div class="w-full max-w-[42px] rounded-t-xl ${i===0 ? 'bg-gradient-to-t from-purple-400 to-pink-300' : 'bg-sky-200'}" style="height:${f.count === 0 ? '6%' : pct + '%'}"></div>
               <span class="text-[10.5px] font-semibold text-slate-500 text-center truncate w-full">${f.lbl}</span>
             </div>
           `;
@@ -1335,31 +1444,23 @@ function renderDashboard() {
 function setDeckLang(deck, lang) {
   app.deckLangs[deck] = lang;
   persistState();
-  showToast(`Đã lưu giọng đọc bộ "${deck}" (${lang})!`);
+  showToast(`Đã đổi ngôn ngữ bộ "${deck}" sang ${LANG_CONFIG[lang]?.name || lang}!`);
 }
-
 function studySpecificDeck(deck) {
   app.settings.studyDeck = deck;
   persistState();
   switchTab('study');
 }
-
 function askClearSample() {
-  openConfirmModal(
-    'Xóa toàn bộ dữ liệu mẫu?',
-    'Các thẻ mẫu sẽ bị xóa để bạn bắt đầu kho từ hoàn toàn sạch. Các thẻ bạn tự thêm sẽ được giữ nguyên.',
-    async () => {
-      app.cards = app.cards.filter(c => !c.isSample);
-      await persistState();
-      renderDashboard();
-      showToast('Đã xóa dữ liệu mẫu!');
-    }
-  );
+  openConfirmModal('Xóa toàn bộ dữ liệu mẫu?', 'Các thẻ mẫu sẽ bị xóa để bạn bắt đầu kho từ hoàn toàn sạch. Các thẻ bạn tự thêm sẽ giữ nguyên.', async () => {
+    app.cards = app.cards.filter(c => !c.isSample);
+    await persistState();
+    renderDashboard();
+    showToast('Đã xóa dữ liệu mẫu!');
+  });
 }
 
-// ============================================================================
-// 11. TAB 2: STUDY SRS FLASHCARDS (WITH POS BADGES, TTS SPEED & AI IMAGE)
-// ============================================================================
+// --- TAB 2: STUDY SRS FLASHCARDS ---
 function buildStudyQueue() {
   const deck = app.settings.studyDeck || 'all';
   const pool = deck === 'all' ? app.cards : app.cards.filter(c => (c.deck || 'Chưa phân loại') === deck);
@@ -1379,10 +1480,9 @@ function renderStudy() {
       <div class="flex flex-wrap items-center gap-2">
         <select onchange="updateStudySetting('studyDeck', this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none">
           <option value="all" ${app.settings.studyDeck==='all'?'selected':''}>Tất cả bộ thẻ</option>
-          ${decks.map(d => `<option value="${d}" ${app.settings.studyDeck===d?'selected':''}>${d}</option>`).join('')}
+          ${decks.map(d => `<option value="${escapeHtml(d)}" ${app.settings.studyDeck===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}
         </select>
         <span class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200">Còn lại: ${studyQueue.length} thẻ</span>
-        <button onclick="cycleTtsRate()" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold">🔊 ${app.settings.ttsRate || 0.9}x</button>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
         <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -1406,7 +1506,7 @@ function renderStudy() {
       <div class="max-w-lg mx-auto bg-white/95 rounded-3xl border border-emerald-200 p-10 text-center space-y-4 shadow-2xs">
         <div class="text-4xl">🎉</div>
         <h3 class="font-display font-extrabold text-xl text-slate-900">Tuyệt vời! Bạn đã hoàn thành lịch ôn tập!</h3>
-        <p class="text-xs text-slate-500">Hôm nay bạn đã ôn ${studyDoneCount} lượt thẻ.</p>
+        <p class="text-xs text-slate-500">Hôm nay bạn đã ôn ${studyDoneCount} lượt thẻ. Tiến độ đã được lưu an toàn.</p>
         <div class="flex justify-center gap-2 pt-2">
           <button onclick="openAddModal('single')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Thêm từ mới</button>
           <button onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold">⌨️ Luyện gõ</button>
@@ -1420,15 +1520,16 @@ function renderStudy() {
   const rev = app.settings.reverseMode;
   const fullWord = (card.article && card.article !== 'die (Pl.)' ? `${card.article} ${card.word}` : card.word);
   const spkWord = fullWord.replace(/'/g, "\\'");
-  const spkEx = (card.example || '').replace(/'/g, "\\'");
-  const cardImg = imgCache[card.id];
+  const spkEx = (card.example || '').split('(')[0].trim().replace(/'/g, "\\'");
+  const safeDeck = (card.deck || '').replace(/'/g, "\\'");
+  const cardSvg = artCache.get(card.id) || '';
   const p1 = calcSM2(card, 1), p2 = calcSM2(card, 2), p3 = calcSM2(card, 3), p4 = calcSM2(card, 4);
 
   const frontHtml = rev ? `
     <div class="text-center my-auto space-y-3">
-      <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Chế độ đảo ngược • Hãy nhớ từ gốc</span>
-      <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">${card.meaning}</h3>
-      ${studyShowHint ? `<p class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-xl inline-block">Gợi ý: ${card.article ? card.article + ' ' : ''}${card.word.slice(0, 2)}...</p>` : ''}
+      <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Hãy nhớ từ gốc</span>
+      <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">${escapeHtml(card.meaning)}</h3>
+      ${studyShowHint ? `<p class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-xl inline-block">Gợi ý: ${card.article ? escapeHtml(card.article) + ' ' : ''}${escapeHtml(card.word.slice(0, 2))}...</p>` : ''}
     </div>
   ` : `
     <div class="text-center my-auto space-y-2.5">
@@ -1436,30 +1537,30 @@ function renderStudy() {
         ${getGenderBadge(card.article)}
         ${!app.settings.hidePosFront ? getPosBadge(card.pos) : ''}
       </div>
-      <h3 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">${card.word}</h3>
-      ${card.forms ? `<p class="text-xs font-semibold text-slate-500">${card.forms}</p>` : ''}
-      ${studyShowHint && card.example ? `<p class="text-xs italic text-slate-600 bg-amber-50/80 px-3 py-1.5 rounded-xl inline-block mt-2">“${card.example}”</p>` : ''}
+      <h3 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">${escapeHtml(card.word)}</h3>
+      ${card.forms ? `<p class="text-xs font-semibold text-slate-500">${escapeHtml(card.forms)}</p>` : ''}
+      ${studyShowHint && card.example ? `<p class="text-xs italic text-slate-600 bg-amber-50/80 px-3 py-1.5 rounded-xl inline-block mt-1">“${escapeHtml(card.example)}”</p>` : ''}
     </div>
   `;
 
   el.innerHTML = controlsHtml + `
     <div class="max-w-xl mx-auto space-y-4">
-      <div class="perspective-1000 w-full h-[360px] sm:h-[420px] cursor-pointer" onclick="flipStudyCard()">
-        <div id="srs-card-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d ${studyFlipped ? 'rotate-y-180' : ''}">
+      <div class="perspective-1000 w-full min-h-[22rem] sm:min-h-[25rem] cursor-pointer" onclick="flipStudyCard()">
+        <div class="relative w-full min-h-[22rem] sm:min-h-[25rem] transition-transform duration-500 transform-style-3d ${studyFlipped ? 'rotate-y-180' : ''}">
           <!-- FRONT -->
-          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-purple-200/80 shadow-sm p-6 flex flex-col justify-between">
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-purple-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${card.deck}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${escapeHtml(card.deck)}</span>
                 ${getStatusBadge(card.status)}
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="event.stopPropagation();toggleStudyHint();" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold">💡 Gợi ý</button>
-                ${!rev ? `<button onclick="event.stopPropagation();speakText('${spkWord}','${card.deck.replace(/'/g,"\\'")}')" title="Nghe phát âm (A)" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs">🔊</button>` : ''}
+                ${!rev ? `<button onclick="event.stopPropagation();speakText('${spkWord}','${safeDeck}')" title="Nghe phát âm (A)" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs">🔊</button>` : ''}
               </div>
             </div>
             ${frontHtml}
-            <p class="text-center text-xs text-slate-400">Nhấn vào thẻ hoặc phím <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border">Space</kbd> để lật</p>
+            <p class="text-center text-xs text-slate-400">Chạm vào thẻ hoặc phím <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border">Space</kbd> để lật</p>
           </div>
 
           <!-- BACK -->
@@ -1467,28 +1568,28 @@ function renderStudy() {
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${getGenderBadge(card.article)}
-                <strong class="text-sm text-slate-900">${card.word}</strong>
+                <strong class="text-sm text-slate-900">${escapeHtml(card.word)}</strong>
                 ${getPosBadge(card.pos)}
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="event.stopPropagation();quickGenCardImage('${card.id}')" title="Vẽ ảnh hoạt hình AI" class="px-2 py-1.5 rounded-xl bg-white hover:bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold">🎨 Ảnh AI</button>
-                <button onclick="event.stopPropagation();speakText('${spkWord}','${card.deck.replace(/'/g,"\\'")}')" class="p-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs">🔊</button>
+              <div class="flex items-center gap-1">
+                <button onclick="event.stopPropagation();generateArtForCardId('${card.id}')" title="Tạo / vẽ lại hình hoạt hình AI" class="px-2 py-1.5 rounded-xl bg-white hover:bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-bold">🎨</button>
+                <button onclick="event.stopPropagation();speakText('${spkWord}','${safeDeck}')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold">🔊</button>
               </div>
             </div>
 
-            <div class="text-center my-auto space-y-2.5 py-2">
-              ${cardImg ? `<img src="${cardImg}" alt="${card.word}" class="w-28 h-28 mx-auto object-contain rounded-2xl bg-white border border-purple-200 shadow-xs p-1" />` : ''}
-              <h3 class="font-display font-extrabold text-xl sm:text-2xl text-emerald-700">${card.meaning}</h3>
-              ${card.forms ? `<p class="text-xs font-semibold text-slate-600">${card.forms}</p>` : ''}
+            <div class="text-center my-auto py-2 space-y-2.5">
+              ${cardSvg ? `<div class="w-40 h-30 mx-auto bg-white rounded-2xl border border-purple-200 p-1 shadow-2xs svg-art-box">${cardSvg}</div>` : ''}
+              <h3 class="font-display font-extrabold text-2xl text-emerald-700">${escapeHtml(card.meaning)}</h3>
+              ${card.forms ? `<p class="text-xs font-semibold text-slate-600">${escapeHtml(card.forms)}</p>` : ''}
               ${card.example ? `
                 <div class="bg-white/90 rounded-2xl p-3 border border-purple-200/70 text-left flex items-start justify-between gap-2">
-                  <p class="text-xs sm:text-sm font-semibold text-slate-800">“${card.example}”</p>
-                  <button onclick="event.stopPropagation();speakText('${spkEx}','${card.deck.replace(/'/g,"\\'")}')" class="shrink-0 p-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs">🔊</button>
+                  <p class="text-xs font-semibold text-slate-800">“${escapeHtml(card.example)}”</p>
+                  <button onclick="event.stopPropagation();speakText('${spkEx}','${safeDeck}')" class="shrink-0 p-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs">🔊</button>
                 </div>
               ` : ''}
-              ${card.notes ? `<p class="text-xs text-purple-900 bg-purple-100/70 px-3 py-1 rounded-xl inline-block">📝 ${card.notes}</p>` : ''}
+              ${card.notes ? `<p class="text-xs text-purple-900 bg-purple-100/70 px-3 py-1.5 rounded-xl inline-block">📝 ${escapeHtml(card.notes)}</p>` : ''}
             </div>
-            <p class="text-center text-[11px] text-slate-500">Chọn mức độ nhớ bên dưới (Phím 1 · 2 · 3 · 4)</p>
+            <p class="text-center text-[11px] text-slate-500">Chọn mức độ nhớ (Phím 1 · 2 · 3 · 4)</p>
           </div>
         </div>
       </div>
@@ -1524,9 +1625,7 @@ function updateStudySetting(key, val) {
   if (key === 'reverseMode') studyFlipped = false;
   renderStudy();
 }
-
 function toggleStudyHint() { studyShowHint = !studyShowHint; renderStudy(); }
-
 function flipStudyCard() {
   if (!studyQueue.length) return;
   studyFlipped = !studyFlipped;
@@ -1536,7 +1635,6 @@ function flipStudyCard() {
     speakText(c.article && c.article !== 'die (Pl.)' ? `${c.article} ${c.word}` : c.word, c.deck);
   }
 }
-
 function rateStudyCard(rating) {
   if (!studyQueue.length) return;
   const card = studyQueue.shift();
@@ -1544,7 +1642,6 @@ function rateStudyCard(rating) {
   Object.assign(card, res);
   recordStudyStreak();
   studyDoneCount++;
-
   if (rating === 1) {
     studyQueue.splice(Math.min(2, studyQueue.length), 0, card);
     showToast(`Sẽ ôn lại "${card.word}" trong phiên này!`);
@@ -1557,9 +1654,7 @@ function rateStudyCard(rating) {
   renderStudy();
 }
 
-// ============================================================================
-// 12. TAB 3: SHEET / TABLE VIEW
-// ============================================================================
+// --- TAB 3: SHEET / TABLE VIEW ---
 function renderSheet() {
   const el = document.getElementById('view-sheet');
   const decks = getAllDecks();
@@ -1568,9 +1663,9 @@ function renderSheet() {
     const q = sheetSearch.trim().toLowerCase();
     const matchQ = !q || c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q) || (c.example || '').toLowerCase().includes(q);
     const matchD = sheetDeck === 'all' || (c.deck || 'Chưa phân loại') === sheetDeck;
+    const matchP = sheetPos === 'all' || normalizePos(c.pos) === sheetPos;
     const matchS = sheetStatus === 'all' || c.status === sheetStatus;
-    const matchP = sheetPos === 'all' || c.pos === sheetPos;
-    return matchQ && matchD && matchS && matchP;
+    return matchQ && matchD && matchP && matchS;
   });
 
   if (sheetSort === 'nextReview') list.sort((a, b) => a.nextReview - b.nextReview);
@@ -1589,14 +1684,14 @@ function renderSheet() {
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-        <input type="text" value="${sheetSearch}" oninput="updateSheetFilter('search', this.value)" placeholder="🔍 Tìm từ, nghĩa, ví dụ..." class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+        <input type="text" value="${escapeHtml(sheetSearch)}" oninput="updateSheetFilter('search', this.value)" placeholder="🔍 Tìm từ, nghĩa, ví dụ..." class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
         <select onchange="updateSheetFilter('deck', this.value)" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700">
           <option value="all">Tất cả bộ thẻ</option>
-          ${decks.map(d => `<option value="${d}" ${sheetDeck===d?'selected':''}>${d}</option>`).join('')}
+          ${decks.map(d => `<option value="${escapeHtml(d)}" ${sheetDeck===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}
         </select>
         <select onchange="updateSheetFilter('pos', this.value)" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700">
-          <option value="all">Tất cả loại từ</option>
-          ${Object.entries(POS_META).map(([k, v]) => `<option value="${k}" ${sheetPos===k?'selected':''}>${v.label}</option>`).join('')}
+          <option value="all" ${sheetPos==='all'?'selected':''}>Tất cả loại từ</option>
+          ${Object.entries(POS_CONFIG).map(([k, v]) => `<option value="${k}" ${sheetPos===k?'selected':''}>${v.label}</option>`).join('')}
         </select>
         <select onchange="updateSheetFilter('status', this.value)" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700">
           <option value="all" ${sheetStatus==='all'?'selected':''}>Tất cả trạng thái</option>
@@ -1606,9 +1701,9 @@ function renderSheet() {
           <option value="mastered" ${sheetStatus==='mastered'?'selected':''}>Đã thuộc</option>
         </select>
         <select onchange="updateSheetFilter('sort', this.value)" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-700">
-          <option value="nextReview" ${sheetSort==='nextReview'?'selected':''}>Sắp xếp: Lịch ôn sớm</option>
+          <option value="nextReview" ${sheetSort==='nextReview'?'selected':''}>Sắp xếp: Lịch ôn sớm nhất</option>
           <option value="alpha" ${sheetSort==='alpha'?'selected':''}>Sắp xếp: A → Z</option>
-          <option value="ease" ${sheetSort==='ease'?'selected':''}>Sắp xếp: Độ khó</option>
+          <option value="ease" ${sheetSort==='ease'?'selected':''}>Sắp xếp: Độ khó (Ease)</option>
         </select>
       </div>
     </div>
@@ -1631,36 +1726,33 @@ function renderSheet() {
               list.map(c => {
                 const nextLbl = c.status === 'new' ? 'Chưa học' : (c.nextReview <= Date.now() ? '<span class="text-rose-600 font-bold">Đến hạn</span>' : new Date(c.nextReview).toLocaleDateString('vi-VN'));
                 const spk = (c.article && c.article !== 'die (Pl.)' ? `${c.article} ${c.word}` : c.word).replace(/'/g, "\\'");
-                const thumb = imgCache[c.id];
+                const safeDeck = (c.deck || '').replace(/'/g, "\\'");
+                const hasArt = artCache.has(c.id);
                 return `
                   <tr class="hover:bg-slate-50/70 transition">
                     <td class="py-3 px-4">
-                      <div class="flex items-center gap-2">
-                        ${thumb ? `<img src="${thumb}" class="w-8 h-8 rounded-lg object-contain bg-white border border-purple-100 shrink-0" />` : ''}
-                        <div>
-                          <div class="flex items-center gap-1.5 flex-wrap">
-                            ${getGenderBadge(c.article)}
-                            <strong class="text-slate-900">${c.word}</strong>
-                          </div>
-                          ${c.forms ? `<div class="text-[11px] text-slate-400 mt-0.5">${c.forms}</div>` : ''}
-                        </div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${getGenderBadge(c.article)}
+                        <strong class="text-slate-900">${escapeHtml(c.word)}</strong>
+                        ${hasArt ? '<span title="Đã có ảnh hoạt hình AI" class="text-[11px]">🎨</span>' : ''}
                       </div>
+                      ${c.forms ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.forms)}</div>` : ''}
                     </td>
-                    <td class="py-3 px-4 whitespace-nowrap">${getPosBadge(c.pos)}</td>
+                    <td class="py-3 px-4">${getPosBadge(c.pos)}</td>
                     <td class="py-3 px-4 font-semibold text-emerald-800">
-                      ${c.meaning}
-                      ${c.example ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5 line-clamp-1">${c.example}</div>` : ''}
+                      ${escapeHtml(c.meaning)}
+                      ${c.example ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5 line-clamp-1">${escapeHtml(c.example)}</div>` : ''}
                     </td>
                     <td class="py-3 px-4 hidden md:table-cell">
-                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${c.deck}</span>
+                      <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${escapeHtml(c.deck)}</span>
                     </td>
                     <td class="py-3 px-4">
                       <div>${getStatusBadge(c.status)}</div>
                       <div class="text-[11px] text-slate-500 mt-0.5">${nextLbl}</div>
                     </td>
                     <td class="py-3 px-4 text-right whitespace-nowrap">
-                      <button onclick="speakText('${spk}','${c.deck.replace(/'/g,"\\'")}')" title="Phát âm" class="p-1.5 rounded-lg hover:bg-sky-50 text-sky-700">🔊</button>
-                      <button onclick="quickGenCardImage('${c.id}')" title="Vẽ ảnh hoạt hình AI" class="p-1.5 rounded-lg hover:bg-purple-50 text-purple-700">🎨</button>
+                      <button onclick="speakText('${spk}','${safeDeck}')" title="Phát âm" class="p-1.5 rounded-lg hover:bg-sky-50 text-sky-700">🔊</button>
+                      <button onclick="generateArtForCardId('${c.id}')" title="Tạo ảnh hoạt hình AI" class="p-1.5 rounded-lg hover:bg-purple-50 text-purple-700">🎨</button>
                       <button onclick="openEditModal('${c.id}')" title="Sửa" class="p-1.5 rounded-lg hover:bg-amber-50 text-amber-700">✏️</button>
                       <button onclick="askDeleteCard('${c.id}')" title="Xóa" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600">🗑️</button>
                     </td>
@@ -1678,27 +1770,24 @@ function renderSheet() {
 function updateSheetFilter(key, val) {
   if (key === 'search') sheetSearch = val;
   else if (key === 'deck') sheetDeck = val;
-  else if (key === 'status') sheetStatus = val;
   else if (key === 'pos') sheetPos = val;
+  else if (key === 'status') sheetStatus = val;
   else if (key === 'sort') sheetSort = val;
   renderSheet();
 }
-
 function askDeleteCard(id) {
   const c = app.cards.find(x => x.id === id);
   if (!c) return;
   openConfirmModal('Xóa thẻ từ vựng?', `Bạn có chắc muốn xóa "${c.word}"?`, async () => {
     app.cards = app.cards.filter(x => x.id !== id);
-    await deleteCardImageDB(id);
+    await deleteArtFromDB(id);
     await persistState();
     renderSheet();
     showToast(`Đã xóa "${c.word}".`);
   });
 }
 
-// ============================================================================
-// 13. TAB 4: ACTIVE RECALL TYPING QUIZ
-// ============================================================================
+// --- TAB 4: TYPING QUIZ ---
 function buildQuizQueue() {
   let pool = quizDeck === 'all' ? [...app.cards] : app.cards.filter(c => (c.deck || 'Chưa phân loại') === quizDeck);
   if (quizOnlyDue) pool = pool.filter(c => isDue(c) || c.status === 'new');
@@ -1718,7 +1807,7 @@ function renderQuiz() {
       <div class="flex flex-wrap items-center gap-2.5">
         <select onchange="updateQuizFilter('deck', this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
           <option value="all" ${quizDeck==='all'?'selected':''}>Tất cả bộ thẻ</option>
-          ${decks.map(d => `<option value="${d}" ${quizDeck===d?'selected':''}>${d}</option>`).join('')}
+          ${decks.map(d => `<option value="${escapeHtml(d)}" ${quizDeck===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}
         </select>
         <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
           <input type="checkbox" ${quizOnlyDue?'checked':''} onchange="updateQuizFilter('onlyDue', this.checked)" class="rounded text-purple-600" />
@@ -1732,10 +1821,9 @@ function renderQuiz() {
   `;
 
   if (quizQueue.length === 0) {
-    el.innerHTML = topBar + `<div class="bg-white/95 rounded-3xl border border-slate-200 p-10 text-center text-sm text-slate-500">Không có thẻ nào để luyện gõ!</div>`;
+    el.innerHTML = topBar + `<div class="bg-white/95 rounded-3xl border border-slate-200 p-10 text-center text-sm text-slate-500">Không có thẻ nào để luyện gõ.</div>`;
     return;
   }
-
   if (quizIdx >= quizQueue.length) {
     el.innerHTML = topBar + `
       <div class="max-w-lg mx-auto bg-white/95 rounded-3xl border border-purple-200 p-10 text-center space-y-4">
@@ -1749,25 +1837,25 @@ function renderQuiz() {
   }
 
   const c = quizQueue[quizIdx];
-  const langChars = LANG_CONFIG[getDeckLang(c.deck)]?.chars || [];
+  const langCfg = LANG_CONFIG[getDeckLang(c.deck)] || LANG_CONFIG['de-DE'];
 
   el.innerHTML = topBar + `
     <div class="max-w-xl mx-auto bg-white/95 rounded-3xl border-2 border-sky-200 p-6 sm:p-8 shadow-2xs space-y-5">
       <div class="flex items-center justify-between text-xs font-bold text-slate-400">
-        <span>Câu ${quizIdx + 1} / ${quizQueue.length} · ${c.deck}</span>
+        <span>Câu ${quizIdx + 1} / ${quizQueue.length} · ${escapeHtml(c.deck)}</span>
         <button onclick="toggleQuizHint()" class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-900 border border-amber-200">💡 Gợi ý</button>
       </div>
 
       <div class="text-center space-y-2 py-2">
         <div>${getPosBadge(c.pos)}</div>
-        <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">${c.meaning}</h3>
-        ${c.article ? `<p class="text-xs text-slate-500">Gõ kèm mạo từ (VD: <em>${c.article} ...</em>) hoặc chỉ gõ từ gốc</p>` : ''}
-        ${quizShowHint ? `<p class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-xl inline-block">Gợi ý: ${c.article ? c.article + ' ' : ''}${c.word.slice(0, 2)}... (${c.word.length} chữ cái)</p>` : ''}
+        <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">${escapeHtml(c.meaning)}</h3>
+        ${c.article ? `<p class="text-xs text-slate-500">Gõ kèm mạo từ (VD: <em>${escapeHtml(c.article)} ...</em>) hoặc chỉ từ gốc</p>` : ''}
+        ${quizShowHint ? `<p class="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-xl inline-block">Gợi ý: ${c.article ? escapeHtml(c.article) + ' ' : ''}${escapeHtml(c.word.slice(0, 2))}... (${c.word.length} chữ cái)</p>` : ''}
       </div>
 
-      ${langChars.length ? `
+      ${langCfg.chars.length ? `
         <div class="flex items-center justify-center gap-1 flex-wrap">
-          ${langChars.map(ch => `<button type="button" onmousedown="event.preventDefault();insChar('${ch}')" class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold">${ch}</button>`).join('')}
+          ${langCfg.chars.map(ch => `<button type="button" onmousedown="event.preventDefault();insChar('${ch}')" class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold">${ch}</button>`).join('')}
         </div>
       ` : ''}
 
@@ -1796,13 +1884,11 @@ function toggleQuizHint() { quizShowHint = !quizShowHint; renderQuiz(); }
 function checkQuizAnswer() {
   if (quizChecked || !quizQueue[quizIdx]) return;
   const c = quizQueue[quizIdx];
-  const inp = document.getElementById('quiz-input');
-  const userVal = (inp.value || '').trim().toLowerCase();
+  const userVal = (document.getElementById('quiz-input').value || '').trim().toLowerCase();
   if (!userVal) return;
 
   const exactFull = (c.article && c.article !== 'die (Pl.)' ? `${c.article} ${c.word}` : c.word).toLowerCase();
   const isCorrect = userVal === exactFull || userVal === c.word.toLowerCase();
-
   quizChecked = true;
   if (isCorrect) quizScore++;
 
@@ -1811,89 +1897,61 @@ function checkQuizAnswer() {
   const displayAns = c.article && c.article !== 'die (Pl.)' ? `${c.article} ${c.word}` : c.word;
   speakText(displayAns, c.deck);
 
-  if (isCorrect) {
-    fb.className = 'rounded-2xl p-4 text-xs space-y-2 bg-emerald-50 text-emerald-900 border border-emerald-200';
-    fb.innerHTML = `
-      <p class="font-bold text-sm">✅ Chính xác! <strong>${displayAns}</strong></p>
-      ${c.example ? `<p class="italic">“${c.example}”</p>` : ''}
-      <div class="pt-1 flex items-center gap-2 flex-wrap">
-        <button onclick="applyQuizSRS(3)" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Lưu SRS (Tốt) &amp; Tiếp →</button>
-        <button onclick="nextQuizCard()" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 font-bold">Chỉ chuyển câu</button>
-      </div>
-    `;
-  } else {
-    fb.className = 'rounded-2xl p-4 text-xs space-y-2 bg-rose-50 text-rose-900 border border-rose-200';
-    fb.innerHTML = `
-      <p class="font-bold text-sm">❌ Chưa đúng! Đáp án là: <strong>${displayAns}</strong></p>
-      ${c.notes ? `<p>📝 ${c.notes}</p>` : ''}
-      <div class="pt-1 flex items-center gap-2 flex-wrap">
-        <button onclick="applyQuizSRS(1)" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">Đánh dấu Quên (SRS) &amp; Tiếp →</button>
-        <button onclick="nextQuizCard()" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 font-bold">Chỉ chuyển câu</button>
-      </div>
-    `;
-  }
+  fb.className = `rounded-2xl p-4 text-xs space-y-2 border ${isCorrect ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-rose-50 text-rose-900 border-rose-200'}`;
+  fb.innerHTML = `
+    <p class="font-bold text-sm">${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng! Đáp án:'} <strong>${escapeHtml(displayAns)}</strong></p>
+    ${c.example ? `<p class="italic">“${escapeHtml(c.example)}”</p>` : ''}
+    <div class="pt-1 flex items-center gap-2 flex-wrap">
+      <button onclick="applyQuizSRS(${isCorrect ? 3 : 1})" class="px-3 py-1.5 rounded-xl ${isCorrect ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-bold">Lưu SRS &amp; Tiếp →</button>
+      <button onclick="nextQuizCard()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">Chỉ chuyển câu</button>
+    </div>
+  `;
 }
 
 function applyQuizSRS(rating) {
   const c = quizQueue[quizIdx];
-  if (c) {
-    Object.assign(c, calcSM2(c, rating));
-    recordStudyStreak();
-    persistState();
-  }
+  if (c) { Object.assign(c, calcSM2(c, rating)); recordStudyStreak(); persistState(); }
   nextQuizCard();
 }
-
-function nextQuizCard() {
-  quizIdx++; quizChecked = false; quizShowHint = false;
-  renderQuiz();
-}
+function nextQuizCard() { quizIdx++; quizChecked = false; quizShowHint = false; renderQuiz(); }
 
 // ============================================================================
-// 14. ADD / EDIT / BULK IMPORT & CSV/JSON
+// 9. ADD / EDIT / BULK IMPORT & CSV/JSON
 // ============================================================================
-function populateLangSelect() {
-  const sel = document.getElementById('f-lang');
-  sel.innerHTML = Object.entries(LANG_CONFIG).map(([code, cfg]) => `<option value="${code}">${cfg.label}</option>`).join('');
-}
-
-function updateModalLanguageUI(langCode) {
+function onModalDeckChange() {
+  const deck = document.getElementById('f-deck').value.trim() || 'German A1 Starter';
+  const langCode = getDeckLang(deck);
   const cfg = LANG_CONFIG[langCode] || LANG_CONFIG['de-DE'];
-  const charsBar = document.getElementById('special-chars-bar');
-  charsBar.innerHTML = cfg.chars.length
+
+  // Special chars
+  const charBtns = document.getElementById('modal-char-btns');
+  const charLbl = document.getElementById('modal-char-label');
+  charLbl.textContent = `${cfg.flag} Ký tự ${cfg.name}:`;
+  charBtns.innerHTML = cfg.chars.length
     ? cfg.chars.map(ch => `<button type="button" onmousedown="event.preventDefault();insChar('${ch}')" class="w-7 h-7 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold">${ch}</button>`).join('')
-    : '<span class="text-[11px] text-amber-700 italic">Không có ký tự đặc biệt</span>';
+    : '<span class="text-[11px] text-slate-400">Không có ký tự đặc biệt</span>';
 
-  const artPills = document.getElementById('article-pills');
-  artPills.innerHTML = cfg.articles.map(a =>
-    `<button type="button" onclick="pickArticle('${a.replace(/'/g,"\\'")}')" class="px-2 py-0.5 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-[11px] font-bold">${a}</button>`
-  ).join('');
+  // Article quick-select pills
+  const artPills = document.getElementById('modal-article-pills');
+  artPills.innerHTML = `<button type="button" onclick="selectModalArticle('')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">Không</button>` +
+    cfg.articles.map(a => `<button type="button" onclick="selectModalArticle('${a.replace(/'/g,"\\'")}')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold">${escapeHtml(a)}</button>`).join('');
 }
 
-function pickArticle(art) {
+function selectModalArticle(art) {
   document.getElementById('f-article').value = art;
-  document.getElementById('f-pos').value = 'Nomen';
-}
-
-function syncModalLangFromDeck() {
-  const dk = document.getElementById('f-deck').value.trim();
-  if (dk && app.deckLangs[dk]) {
-    document.getElementById('f-lang').value = app.deckLangs[dk];
-    updateModalLanguageUI(app.deckLangs[dk]);
-  }
+  if (art) document.getElementById('f-pos').value = 'noun';
 }
 
 function openAddModal(mode = 'single') {
-  populateLangSelect();
   document.getElementById('f-id').value = '';
   document.getElementById('form-single').reset();
-  tempModalImage = null;
-  document.getElementById('modal-img-preview-wrap').classList.add('hidden');
-  document.getElementById('btn-clear-modal-img').classList.add('hidden');
+  document.getElementById('f-deck').value = app.settings.studyDeck !== 'all' ? app.settings.studyDeck : (getAllDecks()[0] || 'German A1 Starter');
+  modalTempSvg = '';
+  renderModalArtPreview();
   document.getElementById('modal-add-title').textContent = 'Thêm từ vựng mới';
   document.getElementById('modal-mode-tabs').classList.remove('hidden');
-  document.getElementById('deck-suggestions').innerHTML = getAllDecks().map(d => `<option value="${d}"></option>`).join('');
-  updateModalLanguageUI('de-DE');
+  document.getElementById('deck-suggestions').innerHTML = getAllDecks().map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
+  onModalDeckChange();
   document.getElementById('modal-add').classList.remove('hidden');
   setAddModalMode(mode);
 }
@@ -1901,32 +1959,19 @@ function openAddModal(mode = 'single') {
 function openEditModal(id) {
   const c = app.cards.find(x => x.id === id);
   if (!c) return;
-  populateLangSelect();
-  document.getElementById('deck-suggestions').innerHTML = getAllDecks().map(d => `<option value="${d}"></option>`).join('');
+  document.getElementById('deck-suggestions').innerHTML = getAllDecks().map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
   document.getElementById('f-id').value = c.id;
   document.getElementById('f-article').value = c.article || '';
   document.getElementById('f-word').value = c.word || '';
   document.getElementById('f-meaning').value = c.meaning || '';
   document.getElementById('f-forms').value = c.forms || '';
-  document.getElementById('f-pos').value = c.pos || 'Nomen';
+  document.getElementById('f-pos').value = normalizePos(c.pos);
   document.getElementById('f-deck').value = c.deck || '';
   document.getElementById('f-example').value = c.example || '';
   document.getElementById('f-notes').value = c.notes || '';
-
-  const lang = getDeckLang(c.deck);
-  document.getElementById('f-lang').value = lang;
-  updateModalLanguageUI(lang);
-
-  tempModalImage = null;
-  if (imgCache[c.id]) {
-    document.getElementById('modal-img-preview').src = imgCache[c.id];
-    document.getElementById('modal-img-preview-wrap').classList.remove('hidden');
-    document.getElementById('btn-clear-modal-img').classList.remove('hidden');
-  } else {
-    document.getElementById('modal-img-preview-wrap').classList.add('hidden');
-    document.getElementById('btn-clear-modal-img').classList.add('hidden');
-  }
-
+  modalTempSvg = artCache.get(c.id) || '';
+  renderModalArtPreview();
+  onModalDeckChange();
   document.getElementById('modal-add-title').textContent = `Sửa thẻ: ${c.word}`;
   document.getElementById('modal-mode-tabs').classList.add('hidden');
   document.getElementById('modal-add').classList.remove('hidden');
@@ -1957,16 +2002,13 @@ async function saveSingleCard(e) {
   const word = document.getElementById('f-word').value.trim();
   const meaning = document.getElementById('f-meaning').value.trim();
   const forms = document.getElementById('f-forms').value.trim();
-  const pos = document.getElementById('f-pos').value;
+  const pos = normalizePos(document.getElementById('f-pos').value);
   const deck = document.getElementById('f-deck').value.trim() || 'Từ vựng của tôi';
-  const lang = document.getElementById('f-lang').value || 'de-DE';
   const example = document.getElementById('f-example').value.trim();
   const notes = document.getElementById('f-notes').value.trim();
   if (!word || !meaning) return;
 
-  app.deckLangs[deck] = lang;
   let targetId = id;
-
   if (id) {
     const c = app.cards.find(x => x.id === id);
     if (c) Object.assign(c, { article, word, meaning, forms, pos, deck, example, notes });
@@ -1978,27 +2020,15 @@ async function saveSingleCard(e) {
       repetitions: 0, interval: 0, easeFactor: 2.5, nextReview: Date.now(), lastReview: null,
       lapses: 0, status: 'new', isSample: false, createdAt: Date.now()
     });
-    showToast(`Đã thêm "${word}" vào bộ "${deck}"!`);
+    showToast(`Đã lưu "${word}" vào bộ "${deck}"!`);
   }
 
-  if (tempModalImage === '__DELETE__') await deleteCardImageDB(targetId);
-  else if (tempModalImage) await saveCardImageDB(targetId, tempModalImage);
+  if (modalTempSvg) await saveArtToDB(targetId, modalTempSvg);
+  else if (id && artCache.has(id)) await deleteArtFromDB(id);
 
   await persistState();
   closeAddModal();
   renderActiveView(false);
-}
-
-function normalizePos(rawPos, article) {
-  const p = (rawPos || '').trim().toLowerCase();
-  if (p.includes('nomen') || p.includes('noun') || p.includes('danh')) return 'Nomen';
-  if (p.includes('verb') || p.includes('động')) return 'Verb';
-  if (p.includes('adj') || p.includes('tính')) return 'Adjektiv';
-  if (p.includes('adv') || p.includes('trạng')) return 'Adverb';
-  if (p.includes('präp') || p.includes('prep') || p.includes('giới')) return 'Präposition';
-  if (p.includes('konj') || p.includes('conj') || p.includes('liên')) return 'Konjunktion';
-  if (p.includes('phrase') || p.includes('cụm')) return 'Phrase';
-  return article ? 'Nomen' : 'Phrase';
 }
 
 function renderBulkPreview() {
@@ -2006,16 +2036,14 @@ function renderBulkPreview() {
   const defDeck = document.getElementById('bulk-default-deck').value.trim() || 'Từ vựng của tôi';
   const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   parsedBulkCards = [];
-
   lines.forEach(line => {
     const sep = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : ';');
-    const parts = line.split(sep).map(s => s.trim());
-    if (parts.length >= 2 && parts[0] && parts[1]) {
-      const article = parts[2] || '';
-      const pos = normalizePos(parts[3], article);
+    const p = line.split(sep).map(s => s.trim());
+    if (p.length >= 2 && p[0] && p[1]) {
       parsedBulkCards.push({
-        word: parts[0], meaning: parts[1], article, pos,
-        forms: parts[4] || '', example: parts[5] || '', deck: parts[6] || defDeck
+        word: p[0], meaning: p[1], article: p[2] || '',
+        pos: p[3] ? normalizePos(p[3]) : (p[2] ? 'noun' : 'phrase'),
+        forms: p[4] || '', example: p[5] || '', deck: p[6] || defDeck
       });
     }
   });
@@ -2028,72 +2056,64 @@ function renderBulkPreview() {
   document.getElementById('bulk-preview-body').innerHTML = parsedBulkCards.slice(0, 25).map(c => `
     <tr>
       <td class="py-1.5 px-2">${getGenderBadge(c.article) || '—'}</td>
-      <td class="py-1.5 px-2 font-bold">${c.word}</td>
+      <td class="py-1.5 px-2 font-bold">${escapeHtml(c.word)}</td>
       <td class="py-1.5 px-2">${getPosBadge(c.pos)}</td>
-      <td class="py-1.5 px-2 text-emerald-700 font-semibold">${c.meaning}</td>
-      <td class="py-1.5 px-2 text-purple-700 font-semibold">${c.deck}</td>
+      <td class="py-1.5 px-2 text-emerald-700 font-semibold">${escapeHtml(c.meaning)}</td>
+      <td class="py-1.5 px-2 text-purple-700">${escapeHtml(c.deck)}</td>
     </tr>
   `).join('');
 }
 
 async function confirmBulkImport() {
-  if (!parsedBulkCards.length) { showToast('Chưa có dữ liệu hợp lệ.'); return; }
+  if (!parsedBulkCards.length) return;
   const now = Date.now();
   const newCards = parsedBulkCards.map((c, idx) => ({
     id: 'b_' + now + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
-    article: c.article, word: c.word, forms: c.forms, meaning: c.meaning,
-    pos: c.pos, example: c.example, notes: '', deck: c.deck,
-    repetitions: 0, interval: 0, easeFactor: 2.5, nextReview: now, lastReview: null,
-    lapses: 0, status: 'new', isSample: false, createdAt: now + idx
+    ...c, notes: '', repetitions: 0, interval: 0, easeFactor: 2.5,
+    nextReview: now, lastReview: null, lapses: 0, status: 'new', isSample: false, createdAt: now + idx
   }));
   app.cards.unshift(...newCards);
   await persistState();
   document.getElementById('bulk-textarea').value = '';
-  const count = newCards.length;
   parsedBulkCards = [];
   closeAddModal();
   renderActiveView(false);
-  showToast(`Đã nhập ${count} thẻ thành công!`);
+  showToast(`Đã nhập thành công ${newCards.length} thẻ!`);
 }
 
 function exportCSV() {
   const esc = s => `"${String(s || '').replace(/"/g, '""')}"`;
-  const header = ['Article', 'Word', 'Meaning', 'Forms', 'POS', 'Example', 'Notes', 'Deck', 'Status'];
+  const header = ['Article','Word','Meaning','Forms','POS','Example','Notes','Deck','Status'];
   const rows = app.cards.map(c => [c.article, c.word, c.meaning, c.forms, c.pos, c.example, c.notes, c.deck, c.status].map(esc).join(','));
   downloadBlob('\uFEFF' + [header.join(','), ...rows].join('\n'), 'wortflow_vocab.csv', 'text/csv;charset=utf-8;');
-  showToast('Đã xuất file wortflow_vocab.csv!');
 }
-
 function exportJSON() {
-  const data = JSON.stringify({ cards: app.cards, deckLangs: app.deckLangs, streak: app.streak }, null, 2);
-  downloadBlob(data, 'wortflow_backup.json', 'application/json');
-  showToast('Đã xuất bản sao lưu JSON!');
+  downloadBlob(JSON.stringify({ cards: app.cards, deckLangs: app.deckLangs, streak: app.streak }, null, 2), 'wortflow_backup.json', 'application/json');
 }
-
 function downloadBlob(content, filename, mime) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
   URL.revokeObjectURL(url);
 }
-
 function handleFileImport(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = async ev => {
     try {
+      const text = ev.target.result;
       if (file.name.endsWith('.json')) {
-        const parsed = JSON.parse(ev.target.result);
+        const parsed = JSON.parse(text);
         if (Array.isArray(parsed.cards)) {
-          app.cards = parsed.cards;
+          app.cards = parsed.cards.map(c => ({ ...c, pos: normalizePos(c.pos) }));
           if (parsed.deckLangs) app.deckLangs = { ...app.deckLangs, ...parsed.deckLangs };
           await persistState();
           renderActiveView(true);
-          showToast(`Đã khôi phục ${parsed.cards.length} thẻ!`);
+          showToast(`Đã khôi phục ${app.cards.length} thẻ!`);
         }
       } else {
-        const lines = ev.target.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
         const now = Date.now();
         const imported = [];
         lines.slice(1).forEach((l, i) => {
@@ -2103,7 +2123,7 @@ function handleFileImport(e) {
             imported.push({
               id: 'csv_' + now + '_' + i,
               article: clean[0] || '', word: clean[1], meaning: clean[2],
-              forms: clean[3] || '', pos: normalizePos(clean[4], clean[0]), example: clean[5] || '',
+              forms: clean[3] || '', pos: normalizePos(clean[4]), example: clean[5] || '',
               notes: clean[6] || '', deck: clean[7] || 'CSV Import',
               repetitions: 0, interval: 0, easeFactor: 2.5, nextReview: now, lastReview: null,
               lapses: 0, status: 'new', isSample: false, createdAt: now + i
@@ -2117,28 +2137,26 @@ function handleFileImport(e) {
           showToast(`Đã nhập ${imported.length} thẻ từ CSV!`);
         }
       }
-    } catch (err) { showToast('File không đúng định dạng CSV/JSON.'); }
+    } catch { showToast('File không đúng định dạng CSV/JSON.'); }
     e.target.value = '';
   };
   reader.readAsText(file, 'UTF-8');
 }
 
 // ============================================================================
-// 15. EXPOSE TO WINDOW, SHORTCUTS & INIT
+// 10. EXPOSE HANDLERS, SHORTCUTS & INIT
 // ============================================================================
 Object.assign(window, {
-  signInGoogle, signOutGoogle, toggleCartoonBg,
-  openAiSettingsModal, closeAiSettingsModal, saveAiKey, clearAiKey, testAiConnection,
-  aiAutoFillWord, aiGenerateModalImage, clearModalImage, quickGenCardImage,
-  switchTab, openAddModal, openEditModal, closeAddModal, setAddModalMode,
-  updateModalLanguageUI, pickArticle, syncModalLangFromDeck,
+  signInGoogle, signOutGoogle, toggleCartoonBg, cycleTtsSpeed,
+  openAiSettingsModal, closeAiSettingsModal, toggleAiKeyVisibility, saveAiKey, deleteAiKey, testAiConnection,
+  aiSuggestCard, aiGenerateArtInModal, clearModalArt, generateArtForCardId, removeArtForCardId,
+  switchTab, openAddModal, openEditModal, closeAddModal, setAddModalMode, onModalDeckChange, selectModalArticle,
   saveSingleCard, renderBulkPreview, confirmBulkImport, insChar,
   closeConfirmModal, setDeckLang, studySpecificDeck, askClearSample,
   updateStudySetting, toggleStudyHint, flipStudyCard, rateStudyCard,
-  updateSheetFilter, askDeleteCard, speakText, cycleTtsRate,
+  updateSheetFilter, askDeleteCard, speakText,
   exportCSV, exportJSON, handleFileImport,
-  updateQuizFilter, toggleQuizHint, checkQuizAnswer, applyQuizSRS, nextQuizCard,
-  buildQuizQueue, renderQuiz
+  updateQuizFilter, toggleQuizHint, checkQuizAnswer, applyQuizSRS, nextQuizCard, buildQuizQueue, renderQuiz
 });
 
 document.addEventListener('keydown', e => {
@@ -2157,7 +2175,11 @@ document.addEventListener('keydown', e => {
   }
 });
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  applyCartoonBg();
+  updateTtsSpeedBtn();
+  updateAiKeyDot();
+  await loadAllArtFromDB();
   initCloud();
 });
 </script>
