@@ -533,148 +533,6 @@ function initCloud() {
   }
 }
 
-async function saveCardCloud(card) {
-  if (!db || !currentUser) return;
-  try {
-    setSyncStatus('saving', '⏳ Đang lưu...');
-    await setDoc(getCardDoc(card.id), card);
-    setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
-  } catch (err) {
-    console.error('saveCardCloud error:', err);
-    setSyncStatus('offline', '⚠️ Lỗi đồng bộ');
-  }
-}
-
-async function deleteCardCloud(cardId) {
-  if (!db || !currentUser) return;
-  try {
-    setSyncStatus('saving', '⏳ Đang lưu...');
-    await deleteDoc(getCardDoc(cardId));
-    setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
-  } catch (err) {
-    console.error('deleteCardCloud error:', err);
-    setSyncStatus('offline', '⚠️ Lỗi đồng bộ');
-  }
-}
-
-async function batchSaveCardsCloud(cardsToSave) {
-  if (!db || !currentUser || !cardsToSave.length) return;
-  try {
-    setSyncStatus('saving', '⏳ Đang lưu...');
-    // Firestore batch limit is 500 writes
-    for (let i = 0; i < cardsToSave.length; i += 400) {
-      const batch = writeBatch(db);
-      cardsToSave.slice(i, i + 400).forEach(c => batch.set(getCardDoc(c.id), c));
-      await batch.commit();
-    }
-    setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
-  } catch (err) {
-    console.error('batchSaveCardsCloud error:', err);
-    setSyncStatus('offline', '⚠️ Lỗi đồng bộ');
-  }
-}
-
-async function batchDeleteCardsCloud(cardIds) {
-  if (!db || !currentUser || !cardIds.length) return;
-  try {
-    setSyncStatus('saving', '⏳ Đang lưu...');
-    for (let i = 0; i < cardIds.length; i += 400) {
-      const batch = writeBatch(db);
-      cardIds.slice(i, i + 400).forEach(id => batch.delete(getCardDoc(id)));
-      await batch.commit();
-    }
-    setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
-  } catch (err) {
-    console.error('batchDeleteCardsCloud error:', err);
-    setSyncStatus('offline', '⚠️ Lỗi đồng bộ');
-  }
-}
-
-async function maybeSeedStarterData() {
-  if (!profileLoaded || !cardsLoaded || seededOnce || !currentUser) return;
-  if (!app.initialized && app.cards.length === 0) {
-    seededOnce = true;
-    const starter = createStarterCards();
-    app.cards = starter;
-    app.initialized = true;
-    await batchSaveCardsCloud(starter);
-    await saveProfileCloud();
-  }
-}
-
-async function initCloud() {
-  if (!firebaseConfig) {
-    setSyncStatus('offline', '⚠️ Chế độ cục bộ (chưa có cấu hình đám mây)');
-    app.cards = createStarterCards();
-    switchTab('dashboard');
-    return;
-  }
-
-  try {
-    setSyncStatus('loading', '⏳ Đang kết nối đám mây...');
-    fbApp = initializeApp(firebaseConfig);
-    auth = getAuth(fbApp);
-    db = getFirestore(fbApp);
-
-    // RULE 3: Authenticate FIRST and await before any Firestore queries
-    let cred;
-    if (initialAuthToken) {
-      cred = await signInWithCustomToken(auth, initialAuthToken);
-    } else {
-      cred = await signInAnonymously(auth);
-    }
-    currentUser = cred.user;
-
-    const uidBadge = document.getElementById('cloud-uid-badge');
-    if (uidBadge && currentUser) {
-      uidBadge.textContent = `ID: ${currentUser.uid.slice(0, 8)}`;
-      uidBadge.title = `Mã đồng bộ: ${currentUser.uid}`;
-      uidBadge.classList.remove('hidden');
-    }
-
-    // Listen to Profile doc
-    unsubProfile = onSnapshot(getProfileDoc(), (snap) => {
-      profileLoaded = true;
-      if (snap.exists()) {
-        const d = snap.data();
-        app.deckLangs = { ...app.deckLangs, ...(d.deckLangs || {}) };
-        app.settings = { ...app.settings, ...(d.settings || {}) };
-        app.streak = d.streak || 0;
-        app.lastStudyDate = d.lastStudyDate || null;
-        app.initialized = !!d.initialized;
-      }
-      maybeSeedStarterData();
-      if (cardsLoaded) renderActiveView(false);
-    }, (err) => {
-      console.error('Profile snapshot error:', err);
-      setSyncStatus('offline', '⚠️ Ngoại tuyến');
-    });
-
-    // Listen to Cards collection (simple collection query - RULE 2)
-    unsubCards = onSnapshot(getCardsCol(), (snap) => {
-      cardsLoaded = true;
-      const list = [];
-      snap.forEach(docSnap => {
-        list.push({ id: docSnap.id, ...docSnap.data() });
-      });
-      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      app.cards = list;
-      setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
-      maybeSeedStarterData();
-      renderActiveView(false);
-    }, (err) => {
-      console.error('Cards snapshot error:', err);
-      setSyncStatus('offline', '⚠️ Ngoại tuyến');
-    });
-
-  } catch (err) {
-    console.error('Firebase init error:', err);
-    setSyncStatus('offline', '⚠️ Ngoại tuyến');
-    if (app.cards.length === 0) app.cards = createStarterCards();
-    switchTab('dashboard');
-  }
-}
-
 function renderActiveView(rebuildQueues = false) {
   if (app.tab === 'dashboard') renderDashboard();
   else if (app.tab === 'study') {
@@ -1666,12 +1524,13 @@ function handleFileImport(e) {
       if (file.name.endsWith('.json')) {
         const parsed = JSON.parse(text);
         if (Array.isArray(parsed.cards)) {
-          await batchSaveCardsCloud(parsed.cards);
+          app.cards = parsed.cards;
           if (parsed.deckLangs) {
             app.deckLangs = { ...app.deckLangs, ...parsed.deckLangs };
-            await saveProfileCloud();
           }
-          showToast(`☁️ Đã khôi phục ${parsed.cards.length} thẻ lên đám mây!`);
+          await persistState();
+          renderActiveView(true);
+          showToast(`☁️ Đã khôi phục ${parsed.cards.length} thẻ!`);
         }
       } else {
         const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
@@ -1692,8 +1551,10 @@ function handleFileImport(e) {
           }
         });
         if (imported.length) {
-          await batchSaveCardsCloud(imported);
-          showToast(`☁️ Đã nhập ${imported.length} thẻ từ CSV lên đám mây!`);
+          app.cards.unshift(...imported);
+          await persistState();
+          renderActiveView(true);
+          showToast(`☁️ Đã nhập ${imported.length} thẻ từ CSV!`);
         }
       }
     } catch (err) {
