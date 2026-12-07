@@ -44,8 +44,7 @@
         <div>
           <h1 class="font-display font-extrabold text-slate-900 text-base leading-tight">WortFlow SRS</h1>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">⏳ Đang kết nối...</span>
-            <span id="cloud-uid-badge" class="hidden text-[10px] font-mono text-slate-400 truncate max-w-[110px]" title="Mã đồng bộ đám mây"></span>
+            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-600 border border-slate-200">💾 Đang lưu trên máy</span>
           </div>
         </div>
       </div>
@@ -65,10 +64,24 @@
       <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition">⌨️ Luyện gõ</button>
     </nav>
 
-    <!-- Desktop Quick Add Buttons -->
-    <div class="hidden md:flex items-center gap-2">
-      <button onclick="openAddModal('single')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">+ Thêm từ mới</button>
-      <button onclick="openAddModal('bulk')" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200 text-xs font-bold transition">📥 Nạp hàng loạt</button>
+    <!-- Auth & Quick Add Buttons -->
+    <div class="flex items-center justify-between md:justify-end gap-2 flex-wrap">
+      <!-- Google Auth Area -->
+      <div id="auth-logged-out">
+        <button onclick="signInGoogle()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-purple-50 text-purple-900 border border-purple-200 text-xs font-bold shadow-2xs transition">
+          <span>Đăng nhập Google để đồng bộ ☁️</span>
+        </button>
+      </div>
+      <div id="auth-logged-in" class="hidden flex items-center gap-2 bg-slate-50 border border-slate-200/80 pl-1.5 pr-2.5 py-1 rounded-xl">
+        <img id="auth-avatar" src="" alt="Avatar" class="w-6 h-6 rounded-full object-cover border border-purple-200" onerror="this.style.display='none'" />
+        <span id="auth-name" class="text-xs font-bold text-slate-700 max-w-[110px] truncate"></span>
+        <button onclick="signOutGoogle()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 ml-1">Đăng xuất</button>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2">
+        <button onclick="openAddModal('single')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">+ Thêm từ mới</button>
+        <button onclick="openAddModal('bulk')" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200 text-xs font-bold transition">📥 Nạp hàng loạt</button>
+      </div>
     </div>
   </div>
 </header>
@@ -247,20 +260,25 @@
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 // ============================================================================
-// 1. FIREBASE CLOUD SETUP & CONSTANTS
+// 1. FIREBASE CLOUD SETUP & CONSTANTS (USER'S STANDALONE PROJECT)
 // ============================================================================
-const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+const firebaseConfig = {
+  apiKey: "AIzaSyAcMDsfM_-IcT57R09jZ0sr4RAiEvdQnK0",
+  authDomain: "wortflow-srs.firebaseapp.com",
+  projectId: "wortflow-srs",
+  storageBucket: "wortflow-srs.firebasestorage.app",
+  messagingSenderId: "803792032739",
+  appId: "1:803792032739:web:963e9077917f58f3a186d6"
+};
 
+const LOCAL_KEY = 'wortflow_srs_local_v2';
 let fbApp = null, auth = null, db = null, currentUser = null;
-let unsubCards = null, unsubProfile = null;
-let profileLoaded = false, cardsLoaded = false, seededOnce = false;
+let unsubState = null;
 
 const DAY_MS = 86400000;
 
@@ -286,12 +304,13 @@ function setSyncStatus(stateType, text) {
   const badge = document.getElementById('cloud-sync-badge');
   if (!badge) return;
   const styles = {
+    local:   'bg-slate-100 text-slate-600 border-slate-200',
     loading: 'bg-amber-50 text-amber-800 border-amber-200',
     synced:  'bg-emerald-50 text-emerald-800 border-emerald-200',
     saving:  'bg-sky-50 text-sky-800 border-sky-200',
     offline: 'bg-rose-50 text-rose-800 border-rose-200'
   };
-  badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${styles[stateType] || styles.loading}`;
+  badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${styles[stateType] || styles.local}`;
   badge.textContent = text;
 }
 
@@ -351,33 +370,166 @@ let parsedBulkCards = [];
 let confirmCallback = null;
 
 // ============================================================================
-// 2. FIRESTORE HELPERS (STRICT PATHS + AUTH GUARD)
+// 2. LOCALSTORAGE + FIRESTORE REAL-TIME SYNC (users/{uid}/wortflow/state)
 // ============================================================================
-function getCardsCol() {
-  return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'cards');
-}
-function getCardDoc(cardId) {
-  return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cards', cardId);
-}
-function getProfileDoc() {
-  return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'meta', 'profile');
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.cards)) app.cards = d.cards;
+      if (d.deckLangs) app.deckLangs = { ...app.deckLangs, ...d.deckLangs };
+      if (d.settings) app.settings = { ...app.settings, ...d.settings };
+      if (typeof d.streak === 'number') app.streak = d.streak;
+      if (d.lastStudyDate) app.lastStudyDate = d.lastStudyDate;
+      app.initialized = true;
+      return;
+    }
+  } catch (e) { console.error('loadLocal error:', e); }
+  app.cards = createStarterCards();
+  app.initialized = true;
+  saveLocal();
 }
 
-async function saveProfileCloud() {
-  if (!db || !currentUser) return;
+function saveLocal() {
   try {
-    setSyncStatus('saving', '⏳ Đang lưu...');
-    await setDoc(getProfileDoc(), {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({
+      cards: app.cards,
       deckLangs: app.deckLangs,
       settings: app.settings,
       streak: app.streak,
       lastStudyDate: app.lastStudyDate,
       initialized: true
-    }, { merge: true });
-    setSyncStatus('synced', '☁️ Đã đồng bộ đám mây');
+    }));
+  } catch (e) { console.error('saveLocal error:', e); }
+}
+
+function getUserStateDoc(uid) {
+  return doc(db, 'users', uid, 'wortflow', 'state');
+}
+
+async function persistState() {
+  saveLocal();
+  if (!db || !currentUser) return;
+  try {
+    setSyncStatus('saving', '⏳ Đang lưu...');
+    await setDoc(getUserStateDoc(currentUser.uid), {
+      cards: app.cards,
+      deckLangs: app.deckLangs,
+      settings: app.settings,
+      streak: app.streak,
+      lastStudyDate: app.lastStudyDate,
+      updatedAt: Date.now()
+    });
+    setSyncStatus('synced', '☁️ Đã đồng bộ');
   } catch (err) {
-    console.error('saveProfileCloud error:', err);
+    console.error('persistState error:', err);
     setSyncStatus('offline', '⚠️ Lỗi đồng bộ');
+    if (err.code === 'permission-denied') {
+      showToast('Lỗi quyền Firestore! Hãy kiểm tra lại tab Rules trên Firebase.');
+    } else {
+      showToast('Không thể đồng bộ đám mây (đã lưu tạm trên máy).');
+    }
+  }
+}
+
+// Keep compatibility wrappers for existing calls
+const saveProfileCloud = () => persistState();
+const saveCardCloud = () => persistState();
+const deleteCardCloud = () => persistState();
+const batchSaveCardsCloud = () => persistState();
+const batchDeleteCardsCloud = () => persistState();
+
+function updateAuthUI(user) {
+  const outEl = document.getElementById('auth-logged-out');
+  const inEl = document.getElementById('auth-logged-in');
+  if (user) {
+    outEl.classList.add('hidden');
+    inEl.classList.remove('hidden');
+    const av = document.getElementById('auth-avatar');
+    if (user.photoURL) { av.src = user.photoURL; av.style.display = 'block'; }
+    else { av.style.display = 'none'; }
+    document.getElementById('auth-name').textContent = user.displayName || user.email || 'Tài khoản Google';
+  } else {
+    inEl.classList.add('hidden');
+    outEl.classList.remove('hidden');
+    setSyncStatus('local', '💾 Đang lưu trên máy');
+  }
+}
+
+async function signInGoogle() {
+  if (!auth) { showToast('Firebase chưa sẵn sàng.'); return; }
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+    showToast('Đăng nhập Google thành công! Đang đồng bộ...');
+  } catch (err) {
+    console.error('signInGoogle error:', err);
+    if (err.code === 'auth/unauthorized-domain') {
+      showToast('Tên miền chưa được cấp phép! Hãy thêm domain vào Firebase → Authentication → Authorized domains.');
+    } else if (err.code !== 'auth/popup-closed-by-user') {
+      showToast('Lỗi đăng nhập Google: ' + (err.message || err.code));
+    }
+  }
+}
+
+async function signOutGoogle() {
+  if (!auth) return;
+  try {
+    if (unsubState) { unsubState(); unsubState = null; }
+    await signOut(auth);
+    currentUser = null;
+    updateAuthUI(null);
+    showToast('Đã đăng xuất. Ứng dụng chuyển sang lưu trên máy.');
+  } catch (err) {
+    console.error('signOutGoogle error:', err);
+  }
+}
+
+function initCloud() {
+  loadLocal();
+  switchTab('dashboard');
+
+  try {
+    fbApp = initializeApp(firebaseConfig);
+    auth = getAuth(fbApp);
+    db = getFirestore(fbApp);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubState) { unsubState(); unsubState = null; }
+      currentUser = user;
+      updateAuthUI(user);
+
+      if (!user) return;
+
+      setSyncStatus('loading', '⏳ Đang đồng bộ...');
+      unsubState = onSnapshot(getUserStateDoc(user.uid), async (snap) => {
+        if (!snap.exists()) {
+          // First-time sign-in: upload existing localStorage cards so nothing is lost
+          await persistState();
+          showToast('☁️ Đã tải toàn bộ từ vựng hiện có lên đám mây!');
+        } else {
+          const d = snap.data();
+          if (Array.isArray(d.cards)) app.cards = d.cards;
+          if (d.deckLangs) app.deckLangs = { ...app.deckLangs, ...d.deckLangs };
+          if (d.settings) app.settings = { ...app.settings, ...d.settings };
+          if (typeof d.streak === 'number') app.streak = d.streak;
+          if (d.lastStudyDate) app.lastStudyDate = d.lastStudyDate;
+          saveLocal();
+          setSyncStatus('synced', '☁️ Đã đồng bộ');
+          renderActiveView(false);
+        }
+      }, (err) => {
+        console.error('onSnapshot error:', err);
+        setSyncStatus('offline', '⚠️ Lỗi kết nối');
+        if (err.code === 'permission-denied') {
+          showToast('Lỗi quyền truy cập Firestore! Kiểm tra lại Rules trên Firebase Console.');
+        }
+      });
+    });
+  } catch (err) {
+    console.error('Firebase init error:', err);
+    setSyncStatus('local', '💾 Đang lưu trên máy');
   }
 }
 
@@ -1556,6 +1708,7 @@ function handleFileImport(e) {
 // 11. EXPOSE HANDLERS TO WINDOW, SHORTCUTS & INIT
 // ============================================================================
 Object.assign(window, {
+  signInGoogle, signOutGoogle,
   switchTab, openAddModal, openEditModal, closeAddModal, setAddModalMode,
   saveSingleCard, renderBulkPreview, confirmBulkImport, insChar,
   closeConfirmModal, setDeckLang, studySpecificDeck, askClearSample,
