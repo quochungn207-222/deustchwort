@@ -273,11 +273,12 @@
       <div class="space-y-2">
         <label class="block text-xs font-bold text-slate-600">Từ vựng / Term *</label>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="f-word" type="text" required placeholder="VD: Apfel, hôpital, mangiare..." class="umlaut-target flex-1 px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
+          <input id="f-word" type="text" required oninput="checkSingleWordDuplicate()" placeholder="VD: Apfel, hôpital, mangiare..." class="umlaut-target flex-1 px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
           <button id="btn-ai-suggest" type="button" onclick="aiSuggestCard()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">
             ✨ AI Gợi ý đầy đủ
           </button>
         </div>
+        <div id="f-dup-warning" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950 space-y-1.5"></div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -355,6 +356,14 @@
 
       <textarea id="bulk-textarea" rows="6" oninput="renderBulkPreview()" placeholder="hôpital | Bệnh viện | l' | noun | les hôpitaux | Il travaille à l'hôpital. | /o.pi.tal/ (h câm) | aller à l'hôpital | Danh từ giống đực&#10;Apfel | Quả táo | der | noun | die Äpfel | Ich esse einen Apfel. | /ˈapfəl/ | einen Apfel essen | Ẩm thực" class="umlaut-target w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-200"></textarea>
 
+      <div id="bulk-dup-bar" class="hidden flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+        <span id="bulk-dup-msg" class="font-bold"></span>
+        <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer select-none">
+          <input type="checkbox" id="bulk-skip-dups" checked onchange="renderBulkPreview()" class="rounded text-amber-600" />
+          <span>Bỏ qua các từ trùng lặp</span>
+        </label>
+      </div>
+
       <div id="bulk-preview-wrap" class="hidden space-y-2">
         <p id="bulk-preview-count" class="text-xs font-bold text-emerald-700"></p>
         <div class="max-h-44 overflow-y-auto rounded-xl border border-slate-200">
@@ -391,6 +400,20 @@
       <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Hủy</button>
       <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Xác nhận</button>
     </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: FLASHCARD PREVIEW (FROM SHEET) ==================== -->
+<div id="modal-card-preview" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeCardPreviewModal()">
+  <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-purple-200 max-h-[92vh] overflow-y-auto space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-base">🗂️</span>
+        <h3 id="preview-modal-title" class="font-display font-extrabold text-base text-slate-900 truncate">Chi tiết thẻ từ vựng</h3>
+      </div>
+      <button onclick="closeCardPreviewModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+    </div>
+    <div id="preview-modal-body"></div>
   </div>
 </div>
 
@@ -866,6 +889,7 @@ async function generateArtForCardId(cardId) {
     const { svg, model } = await generateCartoonSvg(c.word, c.meaning, langName);
     await saveArtToDB(c.id, svg);
     renderActiveView(false);
+    if (previewCardId === c.id) renderCardPreviewModal();
     showToast(`🎨 Đã lưu ảnh minh họa (${model})!`);
   } catch (err) {
     showToast(`❌ Lỗi vẽ AI: ${err.message}`);
@@ -875,6 +899,7 @@ async function generateArtForCardId(cardId) {
 async function removeArtForCardId(cardId) {
   await deleteArtFromDB(cardId);
   renderActiveView(false);
+  if (previewCardId === cardId) renderCardPreviewModal();
   showToast('Đã xóa hình minh họa.');
 }
 
@@ -893,7 +918,7 @@ function createDefaultState() {
     })),
     deckLangs: { 'German A1 Starter': 'de-DE', 'Tiếng Pháp A1': 'fr-FR' },
     stats: { reviewedToday: 0, lastStudyDate: '', streak: 0 },
-    settings: { studyDeck: 'all', hidePosFront: false, hideArticleFront: false },
+    settings: { studyDeck: 'all', studyDate: 'all', hidePosFront: false, hideArticleFront: false },
     updatedAt: now
   };
 }
@@ -901,9 +926,10 @@ function createDefaultState() {
 let app = createDefaultState();
 let activeTab = 'dashboard';
 let studyQueue = [], studyFlipped = false, studyShowHint = false, studyDoneCount = 0;
-let sheetSearch = '', sheetDeck = 'all', sheetPos = 'all', sheetStatus = 'all', sheetSort = 'nextReview';
+let sheetSearch = '', sheetDeck = 'all', sheetDate = 'all', sheetPos = 'all', sheetStatus = 'all', sheetSort = 'nextReview';
 let quizDeck = 'all', quizOnlyDue = false, quizQueue = [], quizIdx = 0, quizChecked = false, quizShowHint = false, quizScore = 0;
 let activeFocusedEl = null, parsedBulkCards = [], confirmCallback = null, modalLangTouched = false;
+let previewCardId = null, previewFlipped = true;
 let ttsSpeed = parseFloat(localStorage.getItem(TTS_SPEED_STORAGE) || '0.9') || 0.9;
 let toastTimer = null;
 
@@ -1030,6 +1056,47 @@ async function signOutGoogle() {
 function getAllDecks() {
   const set = new Set(app.cards.map(c => c.deck || 'Chưa phân loại'));
   return Array.from(set).sort();
+}
+
+function getCardDateKey(card) {
+  const ts = card && card.createdAt ? Number(card.createdAt) : 0;
+  if (!ts || Number.isNaN(ts)) return 'unknown';
+  const d = new Date(ts);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDateVN(dateKey) {
+  if (!dateKey || dateKey === 'unknown') return 'Không rõ ngày';
+  const [y, m, d] = dateKey.split('-');
+  if (!y || !m || !d) return dateKey;
+  const todayKey = getCardDateKey({ createdAt: Date.now() });
+  const label = `${d}/${m}/${y}`;
+  return dateKey === todayKey ? `${label} (Hôm nay)` : label;
+}
+
+function getDateOptionsForDeck(deckName) {
+  const counts = new Map();
+  app.cards.forEach(c => {
+    if (deckName !== 'all' && (c.deck || 'Chưa phân loại') !== deckName) return;
+    const k = getCardDateKey(c);
+    counts.set(k, (counts.get(k) || 0) + 1);
+  });
+  return Array.from(counts.entries())
+    .sort((a, b) => (a[0] === 'unknown' ? 1 : b[0] === 'unknown' ? -1 : b[0].localeCompare(a[0])))
+    .map(([key, count]) => ({ key, count, label: `${formatDateVN(key)} (${count} từ)` }));
+}
+
+function normalizeWordKey(word) {
+  return String(word || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function findDuplicateCards(word, excludeId = '') {
+  const target = normalizeWordKey(word);
+  if (!target) return [];
+  return app.cards.filter(c => c.id !== excludeId && normalizeWordKey(c.word) === target);
 }
 
 function getDeckLang(deckName) {
@@ -1324,6 +1391,14 @@ function renderDashboard() {
 
 function studySpecificDeck(deckName) {
   app.settings.studyDeck = deckName;
+  app.settings.studyDate = 'all';
+  persistState();
+  switchTab('study');
+}
+
+function studyFilteredSheet() {
+  app.settings.studyDeck = sheetDeck || 'all';
+  app.settings.studyDate = sheetDate || 'all';
   persistState();
   switchTab('study');
 }
@@ -1360,9 +1435,20 @@ function askDeleteDeck(deckName) {
 // --- TAB 2: STUDY SRS FLASHCARDS ---
 function buildStudyQueue() {
   const dk = app.settings.studyDeck || 'all';
-  const pool = app.cards.filter(c => dk === 'all' || (c.deck || 'Chưa phân loại') === dk);
+  const dt = app.settings.studyDate || 'all';
+  const pool = app.cards.filter(c => {
+    const matchDeck = dk === 'all' || (c.deck || 'Chưa phân loại') === dk;
+    const matchDate = dt === 'all' || getCardDateKey(c) === dt;
+    return matchDeck && matchDate;
+  });
   const due = pool.filter(isCardDue).sort((a, b) => (a.nextReview || 0) - (b.nextReview || 0));
-  studyQueue = due.length > 0 ? due : [...pool];
+  if (dt !== 'all') {
+    // When user explicitly picks an import date, include all cards from that date (due cards first)
+    const rest = pool.filter(c => !isCardDue(c)).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    studyQueue = [...due, ...rest];
+  } else {
+    studyQueue = due.length > 0 ? due : [...pool];
+  }
   studyFlipped = false;
   studyShowHint = false;
   studyDoneCount = 0;
@@ -1370,8 +1456,14 @@ function buildStudyQueue() {
 
 function updateStudySetting(key, val) {
   app.settings[key] = val;
+  if (key === 'studyDeck') {
+    const validDates = getDateOptionsForDeck(val).map(x => x.key);
+    if (app.settings.studyDate !== 'all' && !validDates.includes(app.settings.studyDate)) {
+      app.settings.studyDate = 'all';
+    }
+  }
   persistState();
-  if (key === 'studyDeck') buildStudyQueue();
+  if (key === 'studyDeck' || key === 'studyDate') buildStudyQueue();
   renderStudy();
 }
 
@@ -1394,6 +1486,8 @@ function renderStudy() {
   const el = document.getElementById('view-study');
   const decks = getAllDecks();
   const dk = app.settings.studyDeck || 'all';
+  const dt = app.settings.studyDate || 'all';
+  const dateOpts = getDateOptionsForDeck(dk);
   const card = studyQueue[0];
 
   const controlsHtml = `
@@ -1402,6 +1496,10 @@ function renderStudy() {
         <select onchange="updateStudySetting('studyDeck', this.value)" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
           <option value="all" ${dk === 'all' ? 'selected' : ''}>Tất cả bộ thẻ</option>
           ${decks.map(d => `<option value="${escapeHtml(d)}" ${dk === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
+        </select>
+        <select onchange="updateStudySetting('studyDate', this.value)" class="px-3 py-1.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs font-bold text-amber-950">
+          <option value="all" ${dt === 'all' ? 'selected' : ''}>📅 Tất cả ngày nhập</option>
+          ${dateOpts.map(opt => `<option value="${opt.key}" ${dt === opt.key ? 'selected' : ''}>📅 ${escapeHtml(opt.label)}</option>`).join('')}
         </select>
         <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-xl border border-purple-200">Còn lại: ${studyQueue.length} thẻ</span>
       </div>
@@ -1507,7 +1605,12 @@ function renderStudy() {
 // --- TAB 3: SHEET / TABLE ---
 function updateSheetFilter(key, val) {
   if (key === 'search') sheetSearch = val;
-  else if (key === 'deck') sheetDeck = val;
+  else if (key === 'deck') {
+    sheetDeck = val;
+    const validDates = getDateOptionsForDeck(val).map(x => x.key);
+    if (sheetDate !== 'all' && !validDates.includes(sheetDate)) sheetDate = 'all';
+  }
+  else if (key === 'date') sheetDate = val;
   else if (key === 'pos') sheetPos = val;
   else if (key === 'status') sheetStatus = val;
   else if (key === 'sort') sheetSort = val;
@@ -1521,20 +1624,126 @@ function askDeleteCard(id) {
     await deleteArtFromDB(id);
     app.cards = app.cards.filter(x => x.id !== id);
     await persistState();
+    if (previewCardId === id) closeCardPreviewModal();
     renderSheet();
     showToast(`Đã xóa "${c.word}".`);
   });
 }
 
+function openCardPreviewModal(cardId) {
+  const c = app.cards.find(x => x.id === cardId);
+  if (!c) return;
+  previewCardId = cardId;
+  previewFlipped = true; // Open showing full card details (Back), click to flip to Front
+  document.getElementById('modal-card-preview').classList.remove('hidden');
+  renderCardPreviewModal();
+}
+
+function closeCardPreviewModal() {
+  previewCardId = null;
+  document.getElementById('modal-card-preview').classList.add('hidden');
+}
+
+function flipPreviewCard() {
+  previewFlipped = !previewFlipped;
+  renderCardPreviewModal();
+}
+
+function renderCardPreviewModal() {
+  const card = app.cards.find(x => x.id === previewCardId);
+  if (!card) { closeCardPreviewModal(); return; }
+  const langCfg = LANG_CONFIG[getDeckLang(card.deck)] || LANG_CONFIG['de-DE'];
+  const cardSvg = artCache.get(card.id) || '';
+  const addedStr = formatDateVN(getCardDateKey(card));
+  const statusMap = { new: 'Mới', learning: 'Đang học', mastered: 'Đã thuộc' };
+
+  document.getElementById('preview-modal-title').textContent = `${card.article ? card.article + ' ' : ''}${card.word}`;
+  document.getElementById('preview-modal-body').innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] font-bold text-slate-500">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">${langCfg.flag} ${escapeHtml(card.deck || 'Chưa phân loại')}</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">📅 ${escapeHtml(addedStr)}</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${statusMap[card.status] || 'Mới'}</span>
+        </div>
+        <button onclick="flipPreviewCard()" class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">
+          🔄 ${previewFlipped ? 'Lật mặt trước' : 'Xem mặt sau'}
+        </button>
+      </div>
+
+      <div class="perspective-1000 w-full min-h-[340px] cursor-pointer" onclick="flipPreviewCard()">
+        <div class="relative w-full min-h-[340px] transition-transform duration-500 transform-style-3d ${previewFlipped ? 'rotate-y-180' : ''}">
+          <!-- FRONT -->
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-purple-200 p-6 flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${getPosBadge(card.pos)}
+              </div>
+              <button onclick="event.stopPropagation();speakCardWord('${card.id}')" title="Nghe phát âm" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs">🔊</button>
+            </div>
+
+            <div class="text-center my-auto py-4 space-y-2.5">
+              ${cardSvg ? `<div class="w-36 h-28 mx-auto bg-purple-50/40 rounded-2xl border border-purple-100 p-1 svg-art-box">${cardSvg}</div>` : ''}
+              ${card.article ? `<div>${getGenderBadge(card.article)}</div>` : ''}
+              <h2 class="font-display font-black text-3xl sm:text-4xl text-slate-900">${escapeHtml(card.word)}</h2>
+            </div>
+
+            <div class="text-center text-xs text-slate-400">Bấm vào thẻ để lật xem nghĩa &amp; ví dụ</div>
+          </div>
+
+          <!-- BACK -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-purple-50 via-white to-pink-50 rounded-3xl border-2 border-purple-300 p-6 flex flex-col justify-between shadow-sm overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${getGenderBadge(card.article)}
+                <strong class="text-sm text-slate-900">${escapeHtml(card.word)}</strong>
+                ${getPosBadge(card.pos)}
+              </div>
+              <button onclick="event.stopPropagation();speakCardWord('${card.id}')" title="Nghe từ" class="p-1.5 rounded-xl bg-white border border-sky-200 text-sky-700 text-xs">🔊</button>
+            </div>
+
+            <div class="text-center my-auto py-2 space-y-2.5">
+              ${cardSvg ? `<div class="w-40 h-30 mx-auto bg-white rounded-2xl border border-purple-200 p-1 shadow-2xs svg-art-box">${cardSvg}</div>` : ''}
+              <h3 class="font-display font-extrabold text-2xl text-emerald-700">${escapeHtml(card.meaning)}</h3>
+              ${card.pronunciation ? `<p class="text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200/80 px-3 py-1 rounded-xl inline-block">🗣️ ${escapeHtml(card.pronunciation)}</p>` : ''}
+              ${card.forms ? `<p class="text-xs font-semibold text-slate-600">${escapeHtml(card.forms)}</p>` : ''}
+              ${card.collocation ? `<div class="bg-indigo-50/80 rounded-2xl px-3 py-2 border border-indigo-200/70 text-left text-xs text-indigo-950"><span class="font-extrabold text-indigo-700">🔗 Collocation:</span> ${escapeHtml(card.collocation)}</div>` : ''}
+              ${card.example ? `
+                <div class="bg-white/90 rounded-2xl p-3 border border-purple-200/70 text-left flex items-start justify-between gap-2">
+                  <p class="text-xs font-semibold text-slate-800">“${escapeHtml(card.example)}”</p>
+                  <button onclick="event.stopPropagation();speakCardExample('${card.id}')" title="Nghe ví dụ" class="shrink-0 p-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs">🔊</button>
+                </div>
+              ` : ''}
+              ${card.notes ? `<p class="text-xs text-purple-900 bg-purple-100/70 px-3 py-1.5 rounded-xl inline-block">📝 ${escapeHtml(card.notes)}</p>` : ''}
+            </div>
+
+            <div class="text-center text-[11px] text-slate-400">Bấm thẻ để lật mặt trước tự kiểm tra</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <button onclick="generateArtForCardId('${card.id}')" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition">🎨 Vẽ ảnh AI</button>
+          <button onclick="closeCardPreviewModal();openEditModal('${card.id}')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">✏️ Sửa thẻ</button>
+        </div>
+        <button onclick="closeCardPreviewModal()" class="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Đóng</button>
+      </div>
+    </div>
+  `;
+}
+
 function renderSheet() {
   const decks = getAllDecks();
+  const dateOpts = getDateOptionsForDeck(sheetDeck);
   let list = app.cards.filter(c => {
     const q = sheetSearch.trim().toLowerCase();
     const matchQ = !q || c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q) || (c.example || '').toLowerCase().includes(q) || (c.collocation || '').toLowerCase().includes(q) || (c.pronunciation || '').toLowerCase().includes(q);
     const matchD = sheetDeck === 'all' || (c.deck || 'Chưa phân loại') === sheetDeck;
+    const matchDt = sheetDate === 'all' || getCardDateKey(c) === sheetDate;
     const matchP = sheetPos === 'all' || normalizePos(c.pos) === sheetPos;
     const matchS = sheetStatus === 'all' || (sheetStatus === 'due' ? isCardDue(c) : c.status === sheetStatus);
-    return matchQ && matchD && matchP && matchS;
+    return matchQ && matchD && matchDt && matchP && matchS;
   });
 
   if (sheetSort === 'word') list.sort((a, b) => a.word.localeCompare(b.word));
@@ -1543,11 +1752,15 @@ function renderSheet() {
 
   document.getElementById('view-sheet').innerHTML = `
     <div class="bg-white rounded-3xl border border-slate-200/80 p-4 space-y-3 shadow-2xs">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
         <input type="text" value="${escapeHtml(sheetSearch)}" oninput="updateSheetFilter('search', this.value)" placeholder="🔍 Tìm từ, nghĩa, collocation..." class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200" />
         <select onchange="updateSheetFilter('deck', this.value)" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
           <option value="all" ${sheetDeck==='all'?'selected':''}>Tất cả bộ thẻ</option>
           ${decks.map(d => `<option value="${escapeHtml(d)}" ${sheetDeck===d?'selected':''}>${escapeHtml(d)}</option>`).join('')}
+        </select>
+        <select onchange="updateSheetFilter('date', this.value)" class="px-3 py-2 text-xs font-semibold bg-amber-50/70 border border-amber-200 text-amber-950 rounded-xl">
+          <option value="all" ${sheetDate==='all'?'selected':''}>📅 Tất cả ngày nhập</option>
+          ${dateOpts.map(opt => `<option value="${opt.key}" ${sheetDate===opt.key?'selected':''}>📅 ${escapeHtml(opt.label)}</option>`).join('')}
         </select>
         <select onchange="updateSheetFilter('pos', this.value)" class="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
           <option value="all" ${sheetPos==='all'?'selected':''}>Tất cả loại từ</option>
@@ -1567,7 +1780,10 @@ function renderSheet() {
         </select>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-        <span class="font-bold text-slate-600">Hiển thị ${list.length} / ${app.cards.length} từ</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-slate-600">Hiển thị ${list.length} / ${app.cards.length} từ</span>
+          ${(sheetDeck !== 'all' || sheetDate !== 'all') && list.length > 0 ? `<button onclick="studyFilteredSheet()" class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">🗂️ Học nhóm thẻ đang lọc →</button>` : ''}
+        </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">⬇ Xuất CSV</button>
           <button onclick="exportJSON()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold">⬇ Sao lưu JSON</button>
@@ -1584,21 +1800,24 @@ function renderSheet() {
               <th class="py-3 px-4">Từ vựng &amp; Phát âm</th>
               <th class="py-3 px-4">Loại từ</th>
               <th class="py-3 px-4">Nghĩa, Collocation &amp; Ví dụ</th>
-              <th class="py-3 px-4 hidden md:table-cell">Bộ thẻ</th>
+              <th class="py-3 px-4 hidden md:table-cell">Bộ thẻ &amp; Ngày nhập</th>
               <th class="py-3 px-4 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             ${list.length === 0 ? `<tr><td colspan="5" class="py-10 text-center text-slate-400">Không tìm thấy từ nào.</td></tr>` : list.map(c => {
               const hasArt = artCache.has(c.id);
+              const dKey = getCardDateKey(c);
               return `
                 <tr class="hover:bg-slate-50/70 transition">
                   <td class="py-3 px-4">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      ${getGenderBadge(c.article)}
-                      <strong class="text-slate-900">${escapeHtml(c.word)}</strong>
-                      ${hasArt ? '<span title="Đã có ảnh hoạt hình AI" class="text-[11px]">🎨</span>' : ''}
-                    </div>
+                    <button type="button" onclick="openCardPreviewModal('${c.id}')" title="Bấm để xem thẻ Flashcard" class="text-left group">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${getGenderBadge(c.article)}
+                        <strong class="text-slate-900 group-hover:text-purple-700 group-hover:underline transition">${escapeHtml(c.word)}</strong>
+                        ${hasArt ? '<span title="Đã có ảnh hoạt hình AI" class="text-[11px]">🎨</span>' : ''}
+                      </div>
+                    </button>
                     ${c.pronunciation ? `<div class="text-[11px] font-semibold text-sky-700 mt-0.5">🗣️ ${escapeHtml(c.pronunciation)}</div>` : ''}
                     ${c.forms ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.forms)}</div>` : ''}
                   </td>
@@ -1609,10 +1828,12 @@ function renderSheet() {
                     ${c.example ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5 line-clamp-1">${escapeHtml(c.example)}</div>` : ''}
                   </td>
                   <td class="py-3 px-4 hidden md:table-cell">
-                    <span class="px-2 py-0.5 rounded-lg bg-purple-50 text-purple-800 font-bold text-[11px]">${escapeHtml(c.deck || 'Chưa phân loại')}</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-purple-50 text-purple-800 font-bold text-[11px] inline-block">${escapeHtml(c.deck || 'Chưa phân loại')}</span>
+                    <div class="text-[10.5px] text-slate-400 font-medium mt-1">📅 ${escapeHtml(formatDateVN(dKey))}</div>
                   </td>
                   <td class="py-3 px-4 text-right whitespace-nowrap">
                     <div class="inline-flex items-center gap-1">
+                      <button onclick="openCardPreviewModal('${c.id}')" title="Xem thẻ Flashcard" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700">🗂️</button>
                       <button onclick="speakCardWord('${c.id}')" title="Nghe" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700">🔊</button>
                       <button onclick="generateArtForCardId('${c.id}')" title="AI vẽ ảnh" class="p-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700">🎨</button>
                       <button onclick="openEditModal('${c.id}')" title="Sửa" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800">✏️</button>
@@ -1804,10 +2025,43 @@ function selectModalArticle(art) {
   if (art) document.getElementById('f-pos').value = 'noun';
 }
 
+function checkSingleWordDuplicate() {
+  const box = document.getElementById('f-dup-warning');
+  if (!box) return;
+  const word = document.getElementById('f-word').value.trim();
+  const currentId = document.getElementById('f-id').value;
+  const matches = findDuplicateCards(word, currentId);
+  if (!matches.length) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  const first = matches[0];
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="flex items-start justify-between gap-2 flex-wrap">
+      <div>
+        <div class="font-extrabold text-amber-900">⚠️ Từ "${escapeHtml(first.word)}" đã có trong danh sách (${matches.length} thẻ trùng)!</div>
+        <div class="mt-1 space-y-0.5 text-[11px] text-amber-900/90">
+          ${matches.slice(0, 3).map(m => `
+            <div>• <strong>${m.article ? escapeHtml(m.article) + ' ' : ''}${escapeHtml(m.word)}</strong> — ${escapeHtml(m.meaning)} <span class="text-purple-800 font-bold">(${escapeHtml(m.deck || 'Chưa phân loại')})</span> • 📅 ${escapeHtml(formatDateVN(getCardDateKey(m)))}</div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="closeAddModal();openCardPreviewModal('${first.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[11px]">🗂️ Xem thẻ</button>
+        <button type="button" onclick="openEditModal('${first.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px]">✏️ Sửa thẻ cũ</button>
+      </div>
+    </div>
+  `;
+}
+
 function openAddModal(mode = 'single') {
   modalLangTouched = false;
   document.getElementById('f-id').value = '';
   document.getElementById('form-single').reset();
+  const dupBox = document.getElementById('f-dup-warning');
+  if (dupBox) { dupBox.classList.add('hidden'); dupBox.innerHTML = ''; }
   const defDeck = app.settings.studyDeck !== 'all' ? app.settings.studyDeck : (getAllDecks()[0] || 'German A1 Starter');
   const defLang = getDeckLang(defDeck);
   document.getElementById('f-deck').value = defDeck;
@@ -1844,6 +2098,7 @@ function openEditModal(id) {
   modalTempSvg = artCache.get(c.id) || '';
   renderModalArtPreview();
   updateModalLangHelpers(curLang);
+  checkSingleWordDuplicate();
   document.getElementById('modal-add-title').textContent = `Sửa thẻ: ${c.word}`;
   document.getElementById('modal-mode-tabs').classList.add('hidden');
   document.getElementById('modal-add').classList.remove('hidden');
@@ -1885,40 +2140,65 @@ async function saveSingleCard(e) {
   const notes = document.getElementById('f-notes').value.trim();
   if (!word || !meaning) return;
 
-  app.deckLangs[deck] = lang;
+  const commitSave = async () => {
+    app.deckLangs[deck] = lang;
+    let targetId = id;
+    if (id) {
+      const c = app.cards.find(x => x.id === id);
+      if (c) Object.assign(c, { article, word, meaning, forms, pos, deck, example, pronunciation, collocation, notes });
+      showToast(`Đã cập nhật "${word}"!`);
+    } else {
+      targetId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      app.cards.unshift({
+        id: targetId, article, word, forms, meaning, pos, example, pronunciation, collocation, notes, deck,
+        repetitions: 0, interval: 0, easeFactor: 2.5, nextReview: Date.now(), lastReview: null,
+        lapses: 0, status: 'new', isSample: false, createdAt: Date.now()
+      });
+      showToast(`Đã lưu "${word}" vào bộ "${deck}"!`);
+    }
 
-  let targetId = id;
-  if (id) {
-    const c = app.cards.find(x => x.id === id);
-    if (c) Object.assign(c, { article, word, meaning, forms, pos, deck, example, pronunciation, collocation, notes });
-    showToast(`Đã cập nhật "${word}"!`);
-  } else {
-    targetId = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    app.cards.unshift({
-      id: targetId, article, word, forms, meaning, pos, example, pronunciation, collocation, notes, deck,
-      repetitions: 0, interval: 0, easeFactor: 2.5, nextReview: Date.now(), lastReview: null,
-      lapses: 0, status: 'new', isSample: false, createdAt: Date.now()
-    });
-    showToast(`Đã lưu "${word}" vào bộ "${deck}"!`);
+    if (modalTempSvg) await saveArtToDB(targetId, modalTempSvg);
+    else if (id && artCache.has(id)) await deleteArtFromDB(id);
+
+    await persistState();
+    closeAddModal();
+    renderActiveView(false);
+  };
+
+  // Warn via custom confirmation modal if adding a duplicate word
+  const dups = !id ? findDuplicateCards(word, '') : [];
+  if (dups.length > 0) {
+    const first = dups[0];
+    openConfirmModal(
+      `Từ "${word}" đã tồn tại!`,
+      `Từ này đã có trong bộ "${first.deck || 'Chưa phân loại'}" (nghĩa: ${first.meaning}). Bạn vẫn muốn lưu thêm một thẻ trùng lặp nữa không?`,
+      commitSave
+    );
+    return;
   }
 
-  if (modalTempSvg) await saveArtToDB(targetId, modalTempSvg);
-  else if (id && artCache.has(id)) await deleteArtFromDB(id);
-
-  await persistState();
-  closeAddModal();
-  renderActiveView(false);
+  await commitSave();
 }
 
 function renderBulkPreview() {
   const raw = document.getElementById('bulk-textarea').value;
   const defDeck = document.getElementById('bulk-default-deck').value.trim() || 'Từ vựng của tôi';
+  const skipDups = document.getElementById('bulk-skip-dups')?.checked !== false;
   const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   parsedBulkCards = [];
+  const seenInBatch = new Set();
+
   lines.forEach(line => {
     const sep = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : ';');
     const p = line.split(sep).map(s => s.trim());
     if (p.length >= 2 && p[0] && p[1]) {
+      const wKey = normalizeWordKey(p[0]);
+      const existingMatches = findDuplicateCards(p[0]);
+      let dupReason = '';
+      if (existingMatches.length > 0) dupReason = `Đã có trong "${existingMatches[0].deck || 'Chưa phân loại'}"`;
+      else if (seenInBatch.has(wKey)) dupReason = 'Trùng ngay trong danh sách dán';
+      seenInBatch.add(wKey);
+
       parsedBulkCards.push({
         word: p[0],
         meaning: p[1],
@@ -1929,20 +2209,38 @@ function renderBulkPreview() {
         pronunciation: p[6] || '',
         collocation: p[7] || '',
         notes: p[8] || '',
-        deck: p[9] || defDeck
+        deck: p[9] || defDeck,
+        isDup: Boolean(dupReason),
+        dupReason
       });
     }
   });
 
+  const dupCount = parsedBulkCards.filter(c => c.isDup).length;
+  const importCount = skipDups ? (parsedBulkCards.length - dupCount) : parsedBulkCards.length;
+
+  const dupBar = document.getElementById('bulk-dup-bar');
+  if (dupCount > 0) {
+    dupBar.classList.remove('hidden');
+    document.getElementById('bulk-dup-msg').textContent = `⚠️ Phát hiện ${dupCount} từ trùng lặp với kho từ hiện có!`;
+  } else {
+    dupBar.classList.add('hidden');
+  }
+
   const wrap = document.getElementById('bulk-preview-wrap');
-  document.getElementById('btn-confirm-bulk').textContent = `Nhập ${parsedBulkCards.length} thẻ`;
+  document.getElementById('btn-confirm-bulk').textContent = dupCount > 0 && skipDups
+    ? `Nhập ${importCount} thẻ mới (bỏ qua ${dupCount} trùng)`
+    : `Nhập ${importCount} thẻ`;
   if (!parsedBulkCards.length) { wrap.classList.add('hidden'); return; }
   wrap.classList.remove('hidden');
-  document.getElementById('bulk-preview-count').textContent = `✓ Nhận diện ${parsedBulkCards.length} thẻ:`;
-  document.getElementById('bulk-preview-body').innerHTML = parsedBulkCards.slice(0, 25).map(c => `
-    <tr>
+  document.getElementById('bulk-preview-count').textContent = `✓ Nhận diện ${parsedBulkCards.length} dòng (${importCount} thẻ sẽ được nhập):`;
+  document.getElementById('bulk-preview-body').innerHTML = parsedBulkCards.slice(0, 30).map(c => `
+    <tr class="${c.isDup ? (skipDups ? 'bg-amber-50/80 opacity-65' : 'bg-amber-50/80') : ''}">
       <td class="py-1.5 px-2">${getGenderBadge(c.article) || '—'}</td>
-      <td class="py-1.5 px-2 font-bold">${escapeHtml(c.word)}</td>
+      <td class="py-1.5 px-2 font-bold">
+        <div>${escapeHtml(c.word)}</div>
+        ${c.isDup ? `<div class="text-[10px] font-bold text-amber-800">⚠️ ${escapeHtml(c.dupReason)}</div>` : ''}
+      </td>
       <td class="py-1.5 px-2">${getPosBadge(c.pos)}</td>
       <td class="py-1.5 px-2 text-emerald-700 font-semibold">${escapeHtml(c.meaning)}</td>
       <td class="py-1.5 px-2 text-[10.5px] text-slate-600">
@@ -1957,16 +2255,25 @@ function renderBulkPreview() {
 
 async function confirmBulkImport() {
   if (!parsedBulkCards.length) return;
+  const skipDups = document.getElementById('bulk-skip-dups')?.checked !== false;
+  const toImport = skipDups ? parsedBulkCards.filter(c => !c.isDup) : parsedBulkCards;
+  const skippedCount = parsedBulkCards.length - toImport.length;
+  if (!toImport.length) {
+    showToast('Tất cả các từ đều đã tồn tại nên không có thẻ mới nào được nhập.');
+    return;
+  }
+
   const now = Date.now();
   const bulkLang = document.getElementById('bulk-lang')?.value || 'de-DE';
   const defDeck = document.getElementById('bulk-default-deck').value.trim() || 'Từ vựng của tôi';
   app.deckLangs[defDeck] = bulkLang;
 
-  const newCards = parsedBulkCards.map((c, idx) => {
-    if (c.deck && !app.deckLangs[c.deck]) app.deckLangs[c.deck] = bulkLang;
+  const newCards = toImport.map((c, idx) => {
+    const { isDup, dupReason, ...cleanCard } = c;
+    if (cleanCard.deck && !app.deckLangs[cleanCard.deck]) app.deckLangs[cleanCard.deck] = bulkLang;
     return {
       id: 'b_' + now + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
-      ...c, repetitions: 0, interval: 0, easeFactor: 2.5,
+      ...cleanCard, repetitions: 0, interval: 0, easeFactor: 2.5,
       nextReview: now, lastReview: null, lapses: 0, status: 'new', isSample: false, createdAt: now + idx
     };
   });
@@ -1976,7 +2283,9 @@ async function confirmBulkImport() {
   parsedBulkCards = [];
   closeAddModal();
   renderActiveView(false);
-  showToast(`Đã nhập thành công ${newCards.length} thẻ (${LANG_CONFIG[bulkLang]?.name || bulkLang})!`);
+  showToast(skippedCount > 0
+    ? `Đã nhập ${newCards.length} thẻ mới (đã bỏ qua ${skippedCount} từ trùng)!`
+    : `Đã nhập thành công ${newCards.length} thẻ (${LANG_CONFIG[bulkLang]?.name || bulkLang})!`);
 }
 
 function downloadBlob(content, filename, type) {
@@ -2063,6 +2372,7 @@ Object.assign(window, {
   openAiSettingsModal, closeAiSettingsModal, toggleAiKeyVisibility, saveAiKey, deleteAiKey, testAiConnection,
   aiSuggestCard, aiGenerateArtInModal, clearModalArt, generateArtForCardId, removeArtForCardId,
   switchTab, openAddModal, openEditModal, closeAddModal, setAddModalMode, onModalDeckChange, onModalLangChange, onBulkLangChange, selectModalArticle,
+  checkSingleWordDuplicate, openCardPreviewModal, closeCardPreviewModal, flipPreviewCard, studyFilteredSheet,
   saveSingleCard, renderBulkPreview, confirmBulkImport, insChar,
   closeConfirmModal, setDeckLang, studySpecificDeck, askClearSample, askDeleteDeck,
   updateStudySetting, toggleStudyHint, flipStudyCard, rateStudyCard,
